@@ -283,7 +283,7 @@ def fig5():
     ax = fig.add_subplot(gs[0, 0])
     sw = PER['sweep']
     ks = np.array([s['kS'] for s in sw])
-    gp = np.array([s['gain'] for s in sw])
+    gp = np.maximum(np.array([s['gain'] for s in sw]), 0.0)  # constant schedules are the limit d -> 0, 1
     kap = RES['kappa']
     ks2 = np.array([k['kS'] for k in kap])
     g10 = 100 * (np.array([k['J_opt'] for k in kap]) / np.array([max(k['J_max'], k['J_min']) for k in kap]) - 1)
