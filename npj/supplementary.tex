@@ -516,7 +516,11 @@ each period at $\mumax$ and the rest at $\mumin$. Its long-run average populatio
 the periodic orbit, obtained as a fixed point of the one-period map with a Newton-type root
 finder (tolerance $10^{-12}$), after a transient of at least 20 time units. The pair $(\tau,d)$
 was optimized from the best point of a grid ($\tau\in[0.5,10]$, $d\in[0.1,0.9]$) with the
-Nelder--Mead method.
+Nelder--Mead method, restricted to $\tau\in[0.5,12]$ and $d\in[0.02,0.98]$. Constant schedules are
+the limits $d\to0$ and $d\to1$; when the best periodic schedule found is worse than the best
+constant one, the gain is reported as zero. For $\kappa_S=\kappa_S^{c}$ the best periodic schedule
+($\tau=4.2$, $d=0.38$, gain 0.58\%) agrees with the finite-horizon optimum for $T=30$, which has
+seven pulses of period close to 4 and gains 0.56\% over the best constant schedule.
 
 \paragraph{Symbolic and exact verification.} The following were verified with a computer
 algebra system and, where indicated, in exact rational arithmetic (folders \texttt{verificacion}

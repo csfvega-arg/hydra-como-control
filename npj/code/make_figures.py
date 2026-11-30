@@ -273,7 +273,7 @@ def fig4():
 
 # ======================================================================= Fig 5
 def fig5():
-    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+    from matplotlib.colors import LinearSegmentedColormap
     PER = json.load(open(os.path.join(HERE, 'results_periodic.json')))
     fig = plt.figure(figsize=(W2, 4.9))
     gs = fig.add_gridspec(2, 2, hspace=0.5, wspace=0.32)
@@ -292,8 +292,10 @@ def fig5():
     ax.plot(ks2, g10, 's--', color=INK2, ms=3)
     ax.plot(ks, gp, 'o-', color=INK, ms=3)
     k = int(np.argmax(gp))
-    ax.text(ks[k] + 0.08, gp[k], 'long run,\nbest periodic schedule', fontsize=6.5, color=INK, va='center')
-    ax.text(ks2[-1], g10[-1] + 0.15, r'horizon $T=10$, optimal schedule', ha='right', va='bottom', fontsize=6.5, color=INK2)
+    ax.annotate('long run,\nbest periodic schedule', (ks[k], gp[k]), xytext=(2.05, 0.6), fontsize=6.5,
+                color=INK, va='center', arrowprops=dict(arrowstyle='-', color=INK, lw=0.6))
+    ax.text(ks2[-1], g10[-1] - 0.12, r'horizon $T=10$,' '\n' r'optimal schedule', ha='right', va='top', fontsize=6.5,
+            color=INK2)
     ax.text(crit - 0.04, 0.98, r'$\kappa_S^{c}$', transform=ax.get_xaxis_transform(), ha='right', va='top',
             fontsize=6.5, color=INK2)
     ax.set_xlabel(r'Senior consumption rate $\kappa_S$')
@@ -301,16 +303,17 @@ def fig5():
     grid(ax)
     panel_label(ax, 'a')
 
-    # (b) heat map at the threshold
+    # (b) heat map at the threshold (all values are gains >= 0: sequential ramp)
     ax = fig.add_subplot(gs[0, 1])
     hm = PER['heat']
     taus, ds = np.array(hm['taus']), np.array(hm['ds'])
     G = 100 * (np.array(hm['avg']) / hm['best_static'] - 1)
-    cmap = LinearSegmentedColormap.from_list('div', ['#0f4a96', '#519ced', '#cce3fd', '#efefef',
-                                                     '#fbd6d6', '#f07a7b', '#b52b2c'])
-    lim = np.abs(G).max()
-    im = ax.pcolormesh(taus, ds, G, cmap=cmap, norm=TwoSlopeNorm(0, -lim, lim), shading='nearest')
-    ax.contour(taus, ds, G, levels=[0], colors=INK, linewidths=0.8)
+    cmap = LinearSegmentedColormap.from_list('seq', ['#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e'])
+    im = ax.pcolormesh(taus, ds, G, cmap=cmap, vmin=0, vmax=G.max(), shading='nearest')
+    cs = ax.contour(taus, ds, G, levels=[0.1, 0.2, 0.3, 0.4, 0.5], colors='white', linewidths=0.6)
+    ax.clabel(cs, fontsize=5.5, fmt='%.1f')
+    best = max(PER['sweep'], key=lambda r: r['gain'])
+    ax.plot(best['tau'], best['d'], 'o', ms=5, mfc='white', mec=INK, mew=1.2)
     cb = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03)
     cb.set_label('Long-run gain over best constant (%)', fontsize=6.5)
     cb.ax.tick_params(labelsize=6.5)

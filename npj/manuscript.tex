@@ -340,20 +340,28 @@ happens near its threshold, we varied $\kappa_S$ with all other parameters fixed
 throughout, as expected when there is no Hydra effect, and far above it the optimal schedule
 has the single switch of Fig.~\ref{fig:optimal}a. In between, for $\kappa_S$ between about
 1.5 and 1.67, the optimal schedules for $T=10$ alternate several times between $\mumax$ and
-$\mumin$ (Fig.~\ref{fig:pulses}d), and over a longer horizon they settle into a regular sequence
-of pulses (Fig.~\ref{fig:pulses}c).
+$\mumin$ (Fig.~\ref{fig:pulses}d). Over a longer horizon they settle into a regular sequence of
+pulses: at the threshold and for $T=30$, the optimal schedule alternates seven times between the
+two values, with a period close to 4 and about 38\% of each period at $\mumax$, and improves on
+the best constant schedule by 0.56\% (Fig.~\ref{fig:pulses}c).
 
 These pulses are not an end effect. We computed the long-run average population produced by
 periodic schedules that spend a fraction $d$ of each period $\tau$ at $\mumax$ and the rest at
 $\mumin$ (Methods). Near the threshold, the best periodic schedule exceeds both equilibrium
-populations, by up to PGAINMAX\% at $\kappa_S=\kappa_S^{c}$ (Fig.~\ref{fig:pulses}a), and a
-broad range of periods and duty fractions does better than any constant schedule
-(Fig.~\ref{fig:pulses}b). Away from the threshold, for $\kappa_S$ below PKLO or above PKHI, no
-periodic schedule beats the best constant one. The mechanism is the asymmetry between the two
-transient responses of Fig.~\ref{fig:equilibrium}c,d: lowering mortality produces an immediate
-overshoot of the population, whereas raising it produces a smaller and shorter dip. When the two
-equilibria are almost equally good, alternating between them collects the overshoot repeatedly
-at a lower cost. In the language of optimal periodic control, the best steady state is not
+populations, by up to 0.58\% at $\kappa_S=\kappa_S^{c}$, with period $\tau=4.2$ and $d=0.38$
+(Fig.~\ref{fig:pulses}a). This is the same schedule that the finite-horizon optimum approaches
+(Fig.~\ref{fig:pulses}c). At the threshold every periodic schedule we evaluated does at least as
+well as the best constant schedule, and the gain is largest for periods between about 3 and 6
+(Fig.~\ref{fig:pulses}b). Away from the threshold, for $\kappa_S$ below about 1.52 or above about
+1.77, the best periodic schedule we found does not beat the best constant one.
+
+The mechanism is an asymmetry between the two transient responses of
+Fig.~\ref{fig:equilibrium}c,d. Raising mortality produces a dip in the population that is deep
+but brief, and lowering it produces an overshoot that is shallower but longer. At the threshold,
+the cumulative loss during the dip (0.95 population--time units) is smaller than the cumulative
+gain during the overshoot (1.12). When the two equilibria are almost equally good, alternating
+between them therefore yields a net gain in every cycle; when one equilibrium is clearly better,
+the cost of leaving it outweighs this gain. In the language of optimal periodic control, the best steady state is not
 optimal among periodic regimes near the threshold\cite{Colonius1988}. The gains are small in
 this model, but they show that whether sustained or
 pulsed removal is better depends on how strongly the population responds to removal at
@@ -370,8 +378,8 @@ and gain of the optimal schedule over the best constant schedule for $T=10$ and 
 $E^*(2.5)$ (dashed), as functions of $\kappa_S$. The vertical line marks the threshold
 $\kappa_S^{c}$.
 \textbf{b}, Long-run gain over the best constant schedule of periodic schedules with period $\tau$
-that spend a fraction $d$ of each period at $\mumax$, for $\kappa_S=\kappa_S^{c}$. The black
-contour separates schedules that beat the best constant one (red) from those that do not (blue).
+that spend a fraction $d$ of each period at $\mumax$, for $\kappa_S=\kappa_S^{c}$ (white contours
+every 0.1\%). The circle marks the best periodic schedule ($\tau=4.2$, $d=0.38$).
 \textbf{c}, Optimal schedule and stacked densities for $\kappa_S=\kappa_S^{c}$, $T=30$, $a=b=1$
 and initial state $E^*(2.5)$.
 \textbf{d}, Fraction of the horizon spent at $\mumax$ by the optimal schedule for $T=10$ as a
@@ -386,19 +394,20 @@ function of $\kappa_S$; open circles mark optimal schedules with more than one s
 We asked whether the Hydra effect, defined for constant mortality, can be improved upon by
 scheduling mortality in time. In a stage-structured consumer--resource model in which the
 mortality of post-reproductive individuals is controlled, the answer is largely negative. When
-the equilibrium criterion \eqref{eq:criterion} holds, the optimal schedule keeps senior
-mortality at its maximum for most of the horizon, so that the trajectory sits near the
+the equilibrium criterion \eqref{eq:criterion} holds with some margin, the optimal schedule keeps
+senior mortality at its maximum for most of the horizon, so that the trajectory sits near the
 equilibrium for $\mumax$, the best steady state. Time variation enters only through boundary
 arcs: an arc of minimal mortality at the end of every optimal schedule, and, for initial states
-far from equilibrium, an arc of minimal mortality at the beginning. When the criterion fails,
-the optimal schedule is minimal mortality throughout. Away from the threshold of the criterion,
+far from equilibrium, an arc of minimal mortality at the beginning. When the criterion clearly
+fails, the optimal schedule is minimal mortality throughout. Away from the threshold of the criterion,
 the dynamic problem thus confirms the static Hydra effect rather than producing a new one:
 optimal control exploits the Hydra effect, it does not create it. Near the threshold, where the
 equilibrium population hardly depends on senior mortality, the transient responses take over and
 pulsed schedules become optimal.
 
-The final arc deserves attention because it is the only systematic feature of optimal schedules
-that constant mortality cannot reproduce, and because it accounts for most of their advantage.
+Away from the threshold, the final arc deserves attention because it is the only systematic
+feature of optimal schedules that constant mortality cannot reproduce, and because it accounts
+for most of their advantage.
 Its origin is a difference in time scales. Seniors respond to a change in their mortality at
 rate $\muS$, whereas juveniles and adults respond through the resource and the reproduction
 loop, more slowly. Removing seniors pays off only after the freed resource has been converted
@@ -424,14 +433,17 @@ Hydra responses\cite{Sierra2025}: $\mu_J$ and $\mu_A$ enter the reproduction loo
 $R^*$ itself (Eq.~\eqref{eq:Rstar}).
 
 Our results have several limitations. The control has no cost, which is what makes optimal
-schedules bang--bang; with a cost that is nonlinear in the control, optimal schedules would be
-smooth, and a cost that grows with mortality would shift the balance against removal. The model
+schedules bang--bang; with a cost that is strictly convex in the control, optimal schedules
+would be smooth, and a cost that grows with mortality would shift the balance against removal. The model
 uses linear functional responses and a semi-chemostat resource, and parameters are expressed in
 arbitrary units rather than calibrated to a particular system. The objective counts all stages
 equally; rewarding, for instance, only reproducing adults could change the optimal schedule. On
 the theoretical side, we have not proved that the number of switches is finite or that the
-turnpike structure holds for all horizons, and one parameter regime of the pure-census problem
-($a=0$) remains open (Supplementary Note~6). Natural extensions are a control cost, more life
+turnpike structure holds for all horizons, one parameter regime of the pure-census problem
+($a=0$) remains open (Supplementary Note~6), and the window of parameters in which pulsed
+schedules beat constant ones was determined numerically; an analytical characterization, for
+instance with second-order tests of periodic optimality\cite{Colonius1988}, is left for future
+work. Natural extensions are a control cost, more life
 stages (where the right-hand side of \eqref{eq:criterion} should become an average over all
 non-senior stages), and calibration to a specific system in which post-reproductive individuals
 can be removed.
