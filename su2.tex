@@ -1,0 +1,1914 @@
+%=====================================================================
+%  Hydra effect emerges from optimal control in structured populations
+%  Journal class: ws-m3as
+%
+%  NOTE: the class ws-m3as already defines the environments
+%  theorem, lemma, corollary, definition, remark and proof.
+%  Do NOT add \newtheorem declarations here (it raises
+%  "Command already defined" errors).
+%=====================================================================
+\documentclass{ws-m3as}
+
+% --- ADDITIONAL PACKAGES ---------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{subcaption}
+
+% --- CONVENIENCE MACROS ----------------------------------------------
+\newcommand{\Rplus}{\mathbb{R}^{4}_{+}}
+\newcommand{\Rpos}{(0,\infty)^{4}}
+\newcommand{\muS}{\mu_S}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\mumax}{\mu_{\max}}
+\newcommand{\Xbf}{\mathbf{X}}
+\newcommand{\Fbf}{\mathbf{F}}
+\newcommand{\pbf}{\mathbf{p}}
+
+\begin{document}
+
+\markboth{authors et al.}{Hydra Effect as an Optimal Control Strategy}
+
+\title{Hydra effect emerges from optimal control in structured populations}
+
+\author{Rodrigo Joaqu\'in Moreno}
+\address{Universidad Austral,\\
+Facultad de Ciencias Empresariales, \\ Buenos Aires, Argentina}
+
+\author{Maxwell Julian}
+\address{Instituto de Fisiolog\'ia, Biolog\'ia Molecular y Celular,\\
+Universidad de Buenos Aires, Departamento de F\'isica,\\
+Buenos Aires, Argentina}
+
+
+\author{Alejandra C. Ventura}
+\address{Instituto de Fisiolog\'ia, Biolog\'ia Molecular y Celular,\\
+Universidad de Buenos Aires, Departamento de F\'isica,\\
+Buenos Aires, Argentina}
+
+\author{Constanza S\'anchez de la Vega\footnote{Corresponding author.}}
+\address{Instituto de C\'alculo,\\ Universidad de Buenos Aires,\\
+Buenos Aires, Argentina}
+
+\maketitle
+
+% \begin{history}
+% \received{(Day Month Year)}
+% \revised{(Day Month Year)}
+% \accepted{(Day Month Year)}
+% \comby{(xxxxxxxxxx)}
+% \end{history}
+
+\begin{abstract}
+Counterintuitive responses are increasingly recognized as fundamental features of
+complex biological systems. Among them, the Hydra effect---where increased
+mortality leads to higher population size or stability---challenges the
+conventional view that survival maximization is the primary driver of population
+success. Despite extensive empirical and theoretical evidence, a unifying
+mechanistic interpretation of this phenomenon remains elusive.
+
+Here, we propose that the Hydra effect can be understood as the outcome of an
+underlying optimal control principle. We formulate the dynamics of a
+stage-structured consumer--resource population within a nonlinear optimal control
+framework, in which a time-dependent mortality rate acts as a control variable
+shaping population trajectories. We first prove that the controlled model is
+well posed: for every admissible control the state equation has a unique,
+positive, globally defined solution, and the corresponding trajectories admit a
+bound that is uniform with respect to the control. This uniform bound is the key
+ingredient that allows us to invoke the existence theory of Clarke and to prove
+that an optimal control exists; we also delimit precisely in what sense the
+optimal control is unique. Using Pontryagin's Maximum Principle we then
+characterize the structure of optimal strategies over finite time horizons.
+
+Our results reveal that optimal solutions are necessarily of bang--bang type,
+consisting of abrupt switches between extreme mortality regimes. We prove in
+addition that every optimal strategy ends with an arc at minimal mortality, and
+we give a closed-form, parameter-explicit criterion for the occurrence of the
+Hydra effect at the equilibrium level. Within this framework an increase in
+mortality emerges as an optimal strategy that enhances long-term population
+performance, providing a rigorous theoretical basis for the Hydra effect.
+\end{abstract}
+
+\keywords{Optimal Control; Hydra Effect; Population Dynamics; Stability Analysis;
+Pontryagin's Maximum Principle.}
+
+\ccode{AMS Subject Classification: 49J15, 92D25, 34A34, 34D20}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Biological populations may respond to disturbances in highly unintuitive ways.
+While increased mortality (a detrimental demographic disturbance) is generally
+expected to reduce population size (a detrimental demographic effect), models and
+empirical data across a wide range of species demonstrate positive effects of
+mortality at both the population and community levels.\cite{Schroder2014,deRoos2020}
+The phenomenon whereby a population increases in response to an increase in its
+mortality rate has been termed \emph{Hydra effect},\cite{Abrams2009} after the
+mythological monster that regenerates multiple heads for each one lost.
+
+Both numerical simulations and analytical studies have shown that accurately
+capturing these density-overcompensation dynamics requires the introduction of
+population structure, such as heterogeneity in age, developmental stage, size, or
+other life-history traits.\cite{deRoos2020,deRoos2021} Beyond its effects on mean
+population size, reductions in population abundance have also been shown to
+stabilize population fluctuations under environmental perturbations, thereby
+enhancing resilience to extreme or stressful conditions.\cite{Peeters2022}
+Similarly, a reduction in individual life expectancy has been associated with the
+emergence of adaptive strategies that improve population-level responses to
+changing environments.\cite{Martins2011} More recently, the role of age-related
+diseases (i.e.\ increased mortality at later stages of a population age structure)
+has been shown to trigger population-level advantages driven by a release from
+intra-stage competition.\cite{Sierra2025} Together, these findings suggest that
+increased mortality (or reduced survival) need not be detrimental at the
+population level, but may instead play an active regulatory role in shaping
+collective dynamics, ultimately laying the groundwork for an evolutionarily
+linked Hydra effect in which targeted mortality acts as a selective pressure that
+sustainably maximizes population density.
+
+While the classic Hydra effect demonstrates that a \emph{constant} increase in
+mortality can trigger structural advantages, this static disturbance represents
+merely the simplest case in an infinite set of possible mortality profiles. From
+an evolutionary perspective this raises a compelling question: if a time-constant
+mortality disturbance can improve population fitness, could natural selection
+favour a specific, time-modulated mortality strategy that optimally and
+sustainably maximizes population size?
+
+% --- ALTERNATIVE FORMULATIONS OF THE PREVIOUS PARAGRAPH (kept for the authors) ---
+% ALTERN 2: If we reinterpret the Hydra effect not merely as a demographic quirk,
+% but as a potential natural selection strategy to improve population fitness, a
+% broader challenge emerges. The classic Hydra effect relies on a simple,
+% time-constant mortality disturbance; however, in natural systems exposed to an
+% infinite set of time-dependent mortality pressures, what specific time-modulated
+% profile represents the optimal evolutionary strategy for non-transient
+% population enhancement?
+%
+% ALTERN 3: Traditionally, however, observations of the Hydra effect treat this
+% mortality as a time-constant disturbance---which represents merely the simplest
+% baseline within an infinite set of time-dependent mortality regimes.
+% Reinterpreting this phenomenon as a naturally selected strategy to improve
+% fitness poses a new theoretical challenge: out of all possible time-dependent
+% mortality disturbances, which specific temporal modulation optimally maximizes a
+% population's non-transient density?
+% ------------------------------------------------------------------------------
+
+To investigate the mechanisms underlying optimal population regulation and the
+emergence of such counterintuitive behaviours, we adopt an optimal control
+framework based on Pontryagin's Maximum Principle (PMP). Optimal control theory
+has been widely employed to address diverse problems in biology, including the
+regulation of intestinal stem cell dynamics during crypt
+formation,\cite{Itzkovitz2012} the analysis of experimentally observed strategies
+in \textit{Chlamydia trachomatis} infections,\cite{Wan2017} the evolution of
+genetic instability in cancer,\cite{Wan2010,Wang2012} and signalling processes in
+cellular systems.\cite{Worsdorfer2008} By framing biological processes as
+optimization problems, these studies highlight how complex cellular and
+population-level behaviours can be interpreted as the outcome of underlying
+control strategies that shape system dynamics over time.
+
+This approach enables a rigorous analytical characterization of optimal
+strategies and, under linear dependence of the dynamics on the control, naturally
+gives rise to discontinuous, switch-like control structures (termed
+\emph{bang--bang} solutions) compatible with the classic Hydra response.
+Bang--bang optimal strategies have been reported in biological control problems
+of many kinds, such as the management of invasive species\cite{Lambert2023} and
+in epidemiology. In particular, an optimal control formulation of a classical SIR
+epidemic model proved that, under a linear dependence of the cost and of the
+state equation on the control, the optimal intervention strategy is necessarily
+of bang--bang type.\cite{Balderrama2022}
+
+In this work we investigate a four-dimensional nonlinear dynamical system
+modelling a stage-structured consumer population interacting with a limiting
+resource, with the aim of understanding the Hydra effect from an optimal control
+perspective. The contributions are organized as follows.
+
+\begin{itemlist}
+\item In Section~\ref{sec:formulation} we present the model, we make precise what
+  we mean by a Hydra effect, and we formulate the optimal control problem.
+\item In Section~\ref{sec:wellposed} we establish a rigorous mathematical
+  foundation for the \emph{controlled} model. Because the control is only
+  assumed to be measurable and essentially bounded, the classical
+  Picard--Lindel\"of theorem does not apply and we work instead in the
+  Carath\'eodory framework. We prove local and global existence and uniqueness of
+  solutions, positive invariance of the state space, and an a~priori bound on the trajectories that is \emph{uniform with
+  respect to the control} (Theorem~\ref{th:wellposed}).
+\item In Section~\ref{sec:math_analysis} we carry out the analytical study of the 
+  system. We first show that the model has a unique positive equilibrium, give it 
+  in closed form, derive an explicit criterion for the occurrence of the Hydra 
+  effect at the equilibrium level (Theorem~\ref{th:hydra-eq}), and prove local 
+  asymptotic stability for sufficiently large senior mortality (Theorem~\ref{th:stability}). 
+  We then prove that an optimal control exists (Theorem~\ref{th:existence}) by 
+  verifying the hypotheses of Theorem~23.11 of Ref.~\refcite{Clarke2013}. Finally, 
+  we apply the Maximum Principle to derive the adjoint system and the switching 
+  function, proving that the optimal control is bang--bang and that \emph{every} 
+  optimal strategy terminates with an arc at minimal mortality (Theorem~\ref{th:terminal-arc}).
+\item Section~\ref{sec:numerics} reports the numerical solution of the resulting
+  two-point boundary value problem and shows that the optimal strategies display
+  a turnpike structure.
+\end{itemlist}
+
+Our results provide a solid theoretical basis for interpreting the Hydra effect
+as an optimal control strategy and offer new insight into how control mechanisms
+can induce counterintuitive population responses in nonlinear dynamical systems.
+
+%=====================================================================
+\section{Mathematical Formulation}
+\label{sec:formulation}
+%=====================================================================
+
+\subsection{Stage-structured consumer--resource model}
+\label{subsec:model}
+
+The system of differential equations that models the dynamics is
+\begin{subequations}
+\label{eq:sistema_completo}
+\begin{align}
+\frac{dR}{dt} &= \pi - (\kappa_J J + \kappa_A A + \kappa_S S)R, \label{eq:dR}\\
+\frac{dJ}{dt} &= (\beta \kappa_A A - \gamma \kappa_J J)R - \mu_J J, \label{eq:dJ}\\
+\frac{dA}{dt} &= \gamma \kappa_J J R - (\sigma + \mu_A)A, \label{eq:dA}\\
+\frac{dS}{dt} &= \sigma A - \muS S. \label{eq:dS}
+\end{align}
+\end{subequations}
+We write
+\begin{equation}\label{eq:defN}
+N(t) := J(t)+A(t)+S(t), \qquad t\ge 0,
+\end{equation}
+for the total consumer population, which we take as the biological
+\emph{fitness} measure of the model.
+
+\begin{figure}[h!]
+\centerline{\includegraphics[width=4in]{Imágenes/2026-Fig1.png}}
+\vspace*{8pt}
+\caption{Schematic presentation of the resource--consumer model
+\eqref{eq:sistema_completo}. The consumer population is structured in three
+stages: pre-reproductive juveniles, reproductive adults and post-reproductive
+seniors. Each stage has its corresponding life-history parameters: reproductive
+efficiency, transition rates and mortality.}
+\label{fig:esquema}
+\end{figure}
+
+System \eqref{eq:sistema_completo}, whose structure is summarized in
+Figure~\ref{fig:esquema}, models the dynamics of a stage-structured population
+interacting with a limiting resource density; the state variables represent the
+size of each compartment at a given time $t$.
+
+The variable $R(t)$ represents the amount of resource (energy, habitat or
+otherwise) available in the environment. The consumer-independent dynamics is
+given by $\pi > 0$, a steady rate at which the resource is supplied to the system
+(semi-chemostat model). Each life stage---juveniles $J(t)$, adults $A(t)$ and
+seniors $S(t)$---exploits the resource for its vital processes, with
+stage-specific consumption efficiencies $\kappa_J$, $\kappa_A$ and $\kappa_S$.
+Adults convert resource uptake into new juveniles with efficiency $\beta$, while
+juveniles and seniors do not reproduce. Juvenile maturation into adults depends
+on resource availability and on the growth efficiency $\gamma$; by contrast,
+adult ageing into the senior stage is a resource-independent process with rate
+$\sigma$. Finally, compartment densities are also governed by stage-specific
+mortality rates $\mu_J$, $\mu_A$ and $\muS$, likewise independent of the resource
+density.
+
+Throughout the paper we work under the following standing assumptions.
+
+\begin{itemlist}
+\item[\textbf{(H1)}] The parameters satisfy
+  $\pi>0$, $\kappa_J,\kappa_A,\kappa_S>0$, $\beta,\gamma>0$, $\sigma>0$ and
+  $\mu_J,\mu_A>0$.
+\item[\textbf{(H2)}] The initial datum
+  $x_0=(R_0,J_0,A_0,S_0)$ belongs to $\Rpos$, i.e.\ it is strictly positive in
+  every component.
+\item[\textbf{(H3)}] The senior mortality rate satisfies
+  $\muS(t)\in[\mumin,\mumax]$ with $0<\mumin\le\mumax<\infty$.
+\end{itemlist}
+
+\subsection{Quantifying the Hydra effect as a fitness response to mortality}
+\label{subsec:hydra-quant}
+
+The Hydra effect refers to a paradoxical outcome in population dynamics whereby
+an increase in the per-capita mortality rate of a species leads to a higher
+(a) time-averaged population density or (b) equilibrium
+density.\cite{Abrams2002,Abrams2009} In mathematical terms, it occurs when
+\eqref{eq:Na} or \eqref{eq:Nb} below are increasing with respect to some
+mortality-like parameter $\mu$, for a fixed and sufficiently large time horizon
+$T$ (i.e.\ one by which the transient dynamics have already decayed):
+\begin{subequations} \label{eq:Hydra}
+\begin{align}
+\mathcal{N}_a(T) &:= \frac{1}{T}\int_{0}^{T} N(t)\,dt, \label{eq:Na}\\
+\mathcal{N}_b(T) &:= N(T). \label{eq:Nb}
+\end{align}
+\end{subequations}
+
+In system \eqref{eq:sistema_completo} the natural candidate for such a parameter
+is the senior mortality rate $\muS$: seniors do not reproduce, yet they continue
+to draw on the shared resource $R$ through the term $\kappa_S S R$ in
+\eqref{eq:dR}. This makes $S$ a \emph{reproductive sink}, and raises the question
+of whether the relieved competition can free enough resource to overcompensate
+the direct loss in $S$ through faster growth of $J$ and $A$. Previous analyses of
+this model have suggested that increasing this life-stage mortality rate may
+result in the whole population exhibiting a Hydra response.\cite{Sierra2025} In
+Section~\ref{subsec:hydra-equilibrium} we settle this question at the equilibrium
+level by means of an explicit inequality
+(Theorem~\ref{th:hydra-eq}), and in Section~\ref{sec:math_analysis}  we address the
+time-dependent version of the question.
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PRUEBAS/OTRA/hydra-escalon-FIGA2A.png}
+    \caption{}
+    \label{fig:figure2a}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig1_J1_J2_and_limits.png}
+    \caption{}
+    \label{fig:figure2b}
+\end{subfigure}
+\\[6pt]
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PRUEBAS/OTRA/hydra-rampa-FIGA2C.png}
+    \caption{}
+    \label{fig:figure2c}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PRUEBAS/OTRA/hydra-inverso-escalon-FIGA2D.png}
+    \caption{}
+    \label{fig:figure2d}
+\end{subfigure}
+\caption{Hydra responses of model \eqref{eq:sistema_completo} to changes in the
+senior mortality rate. (a)~Step increase of $\muS$ applied at $t=0$ to a
+population at steady state; after a transient, the population settles at a
+\emph{higher} density. (b)~The two fitness measures \eqref{eq:Na} and
+\eqref{eq:Nb} as functions of a constant $\muS$ over the admissible range.
+(c)~A time-dependent (ramp) mortality profile and its impact on the population
+density. (d)~A step \emph{decrease} of $\muS$, i.e.\ the classic Hydra effect
+seen backwards; note the brief transient increase in consumer density immediately
+after the perturbation.}
+\label{fig:figure2}
+\end{figure}
+
+Figure~\ref{fig:figure2} illustrates the four situations we wish to distinguish.
+In Figure~\ref{fig:figure2a} a population at steady state is disturbed by an
+increase in senior mortality for $t>0$. The density response of the system is an
+example of a Hydra-type increase: after a transient, a new population equilibrium
+is reached at some time $T$. Using the fitness measures \eqref{eq:Hydra} this
+increase can be quantified and plotted against the corresponding value of
+$\muS$, as shown in Figure~\ref{fig:figure2b}. It is worth emphasizing that both
+components are individually monotone increasing over the whole admissible range:
+the Hydra effect is not an artifact of the way in which the two criteria are
+weighted against each other, but is already present in each of the two classical
+criteria---cumulative and terminal---taken separately.
+
+Figure~\ref{fig:figure2c} shows a time-dependent change of the mortality value
+(that is, $\muS$ acts as a time-dependent control) and its impact on the
+population density. Although the consumer density increases under this new regime
+of $\muS(t)$ for $t\in[0,T]$, the population does not exhibit the Hydra effect as
+classically defined,\cite{Abrams2002} but rather an instance of a generalized
+Hydra phenomenon. Figure~\ref{fig:figure2d} is an example of the classic Hydra
+effect ``looked at backwards'': the equilibrium density decreases together with
+the mortality value. It is noteworthy that there is a brief transient increase in
+consumer density immediately following the perturbation---a feature that will
+reappear, and be explained, as the terminal arc of the optimal strategy in
+Theorem~\ref{th:terminal-arc}. It is important that the fitness measurements be made for
+$T$ large enough that the population has already gone through the transient phase
+of the dynamics; otherwise they are uninformative about the Hydra phenomenon.
+
+The mechanism behind the effect can be read directly off the trajectories.
+Comparing $\muS\equiv\mumin$ with $\muS\equiv\mumax$, the resource $R(t)$ relaxes
+in both cases to the \emph{same} quasi-stationary value---indeed, $R^*$ does not
+depend on $\muS$ at all, as Theorem~\ref{th:equilibrium} below shows---while the
+composition of the rest of the population shifts markedly: raising $\muS$ reduces
+$S$ substantially, but $J$ and $A$---the two compartments that feed back into the
+dynamics through the birth term $\beta\kappa_A A R$ and the maturation term
+$\gamma\kappa_J J R$---both grow, and may more than compensate the direct loss in
+$S$. Theorem~\ref{th:hydra-eq} makes this trade-off quantitative.
+
+\subsection{Formulation of the optimal control problem}
+\label{subsec:Opt-Cont-Form}
+
+We now look for the function $\muS(t)$ that yields the maximum fitness for a
+given population. We state the optimal control problem by means of the objective
+functional $\mathcal{N}$, a weighted sum of the two quantities defined in
+\eqref{eq:Hydra} with weights $a,b\ge 0$, $(a,b)\neq(0,0)$:
+\begin{equation}
+\label{eq:obj-funct}
+\max_{\muS \in \mathcal{U}} \ \mathcal{N}[\muS] \ := \
+a \int_0^T N(t)\,dt \;+\; b\,N(T),
+\end{equation}
+the maximization being subject to the state equation \eqref{eq:sistema_completo}
+and to the initial condition $x_0$. The set of admissible controls is
+\begin{equation}
+\label{eq:control_restriction}
+\mathcal{U} \;=\; \bigl\{\, \muS \in L^\infty(0,T) \ : \
+\mumin \le \muS(t) \le \mumax \ \text{ for a.e. } t\in[0,T] \,\bigr\}.
+\end{equation}
+
+\begin{remark} Note that we have not considered the factor $1/T$ used in \eqref{eq:Nb} since in this setting it is constant and therefore does not change the optimal control.
+Two comments on \eqref{eq:control_restriction} are in order. First,
+$\mathcal{U}$ consists of \emph{measurable and essentially bounded} functions,
+not of smooth ones; this is the natural class in which an optimal control can be
+expected to exist \cite{Clarke2013}. Second, admitting the whole of $\mathcal{U}$, rather than
+only the constant controls used in the classical definition of the Hydra effect,
+is precisely what makes the question meaningful: a priori, nothing forces the
+optimal $\muS$ to be an increasing function of time, or even to take large
+values. Should the optimum turn out to sit at $\mumin$, that would be evidence
+\emph{against} the Hydra effect being an optimal strategy for a population of
+this kind. 
+\end{remark}
+
+
+
+Within this formulation, population dynamics are described by the controlled
+nonlinear ordinary differential equations \eqref{eq:sistema_completo}, and the
+objective is to identify time-dependent control strategies $\muS(t)$ that
+optimize the prescribed population-level outcome \eqref{eq:obj-funct} over a
+finite time horizon $T$.
+
+%=====================================================================
+%\subsection{Well-posedness of the controlled model}
+\subsection{Biological consistency of the controlled model: positivity and boundedness}
+\label{sec:wellposed}
+%=====================================================================
+
+\textcolor{blue}{A mechanistic population model is only meaningful if its solutions respect
+basic biological constraints: the amounts of resource and the densities of
+every life stage must remain positive, and no population can grow without
+bound over a finite time horizon when the resource supply is finite. For a
+constant mortality rate these properties follow from classical ODE theory.
+In the control setting, however, the senior mortality $\mu_S(t)$ may be any
+measurable function with values in $[\mu_{\min},\mu_{\max}]$, including the
+abrupt switches that, as we show below, characterize optimal strategies.
+We therefore verify that, for every admissible mortality profile, the model
+has a unique solution that stays positive and bounded, with a bound that
+does not depend on the chosen profile. This guarantees that all strategies
+compared in the optimization correspond to biologically admissible
+trajectories, and it provides the compactness needed to prove that an
+optimal strategy exists (Section~3.4). Readers primarily interested in the
+biological results may skip the technical details, which are given in
+Appendix~A.}
+In this section we show that system \eqref{eq:sistema_completo} is mathematically
+well posed for every admissible control: the state equation has a unique solution,
+that solution is positive and globally defined, and it obeys a bound that does not
+depend on the particular control used. This last property is not a technicality:
+it is exactly the hypothesis that will allow us, in Section~\ref{sec:existence},
+to apply the existence theory for optimal control problems.
+
+It is convenient to write the system in vector form. Let
+\begin{equation} \label{eq:sistemaF}
+\Xbf(t) = \begin{pmatrix} R(t) \\ J(t) \\ A(t) \\ S(t) \end{pmatrix}, \qquad
+\Fbf(t,\Xbf) = \begin{pmatrix}
+\pi - (\kappa_J J + \kappa_A A + \kappa_S S)R \\[2pt]
+(\beta \kappa_A A - \gamma \kappa_J J)R - \mu_J J \\[2pt]
+\gamma \kappa_J J R - (\sigma + \mu_A)A \\[2pt]
+\sigma A - \muS(t) S
+\end{pmatrix},
+\end{equation}
+so that the state equation reads
+\begin{equation}\label{eq:IVP}
+\frac{d\Xbf}{dt} = \Fbf\bigl(t,\Xbf(t)\bigr), \qquad \Xbf(0)=x_0 .
+\end{equation}
+
+\begin{remark}\label{rem:caratheodory}
+Since $\muS\in L^\infty(0,T)$ is in general only measurable, the map
+$t\mapsto \Fbf(t,\Xbf)$ is merely measurable and the classical
+Picard--Lindel\"of theorem does not apply to \eqref{eq:IVP}. The right framework
+is that of Carath\'eodory \cite{Trelat2005}: for each fixed $X$, $\Fbf(\cdot,X)$ is measurable and bounded by a locally integrable function; $\Fbf(t,\cdot)$ is locally Lipschitz continuous (indeed polynomial) for a.e.\ $t$. A \emph{solution} of \eqref{eq:IVP} is
+then understood as an absolutely continuous function satisfying the integral
+equation $\Xbf(t)=x_0+\int_0^t\Fbf(s,\Xbf(s))\,ds$, equivalently
+\eqref{eq:IVP} for a.e.\ $t$. When $\muS$ is constant --- as in
+Section~\ref{subsec:model} --- the system is autonomous and the classical theory
+applies.
+\end{remark}
+
+
+
+The main result of this section is the following.
+
+\begin{theorem}[Well-posedness and biological consistency]
+\label{th:wellposed}
+Assume \textup{(H1)--(H3)} and let $T>0$. Then for every $\muS\in\mathcal{U}$ the
+initial value problem \eqref{eq:IVP} has a unique solution
+$\Xbf[\muS]$ defined on the whole of $[0,T]$. Moreover:
+\begin{romanlist}[(iii)]
+\item \emph{(Positivity.)} $\Xbf[\muS](t)\in\Rpos$ for every $t\in[0,T]$.
+\item \emph{(Uniform a~priori bound.)} With
+  $\rho_T := R_0+\pi T$ and
+  $\nu_T := N_0\exp\!\bigl(\beta\kappa_A(R_0T+\tfrac12 \pi T^2)\bigr)$,
+  where $N_0=J_0+A_0+S_0$, one has
+  \begin{equation}\label{eq:apriori}
+  0<R(t)\le \rho_T, \qquad 0<N(t)=J(t)+A(t)+S(t)\le \nu_T,
+  \qquad t\in[0,T],
+  \end{equation}
+  for every $\muS\in\mathcal{U}$. In particular all trajectories remain, for all
+  admissible controls, in the compact set
+  \begin{equation}\label{eq:compactK}
+  K \;:=\; \bigl\{\,(R,J,A,S)\in\Rplus \ : \ R\le\rho_T, \ J+A+S\le\nu_T \,\bigr\}.
+  \end{equation}
+\end{romanlist}
+\end{theorem}
+
+The proof is given in Appendix~\ref{app:wellposed}; the route is as follows. In
+Lemma~\ref{lem:local} we verify the Carath\'eodory conditions and obtain a unique
+local solution on a maximal interval of existence. In
+Lemma~\ref{lem:positivity} we prove that the open positive orthant is invariant,
+using a variation-of-constants representation for $R$ and the fact that, once
+$R>0$ is known, the triple $(J,A,S)$ solves a linear non-autonomous system with a
+Metzler (essentially non-negative) coefficient matrix. In
+Lemma~\ref{lem:bounds} we derive the bounds \eqref{eq:apriori}, whose crucial
+feature is that neither $\rho_T$ nor $\nu_T$ involves $\muS$. Boundedness on
+bounded time intervals rules out blow-up, so the standard continuation principle
+(see e.g.\ Ref.~\refcite{Perko2001}, \S2.4, or Ref.~\refcite{Hale1980}, Ch.~I)
+extends the local solution to all of $[0,T]$, which completes the proof.
+
+%=====================================================================
+
+\section{Mathematical analysis}
+\label{sec:math_analysis}
+%=====================================================================
+%\subsection{Equilibria, stability, and the Hydra effect at equilibrium}
+%\label{sec:equilibria}
+%=====================================================================
+
+In this section we first analyse equilibria, stability, and sufficient parameter conditions for the Hydra effect at equilibrium. Additionally we study the existence and first order necessary conditions for an optimal control solution, and some interesting related aspects. 
+
+
+\subsection{The unique positive equilibrium}
+We begin by considering $\muS(t)\equiv\muS$ constant, so that
+\eqref{eq:sistema_completo} is an autonomous system, and we determine its steady
+states and their local asymptotic stability. This serves two purposes: it
+identifies the equilibria that the optimal trajectories of
+Section~\ref{sec:numerics} will be seen to visit, and it allows us to settle, by
+an explicit inequality, when the Hydra effect occurs at the equilibrium level.
+
+Let $E^* = (R^*, J^*, A^*, S^*)$ denote a strictly positive equilibrium point.
+Setting the time derivatives in \eqref{eq:sistema_completo} to zero yields the
+algebraic system
+\begin{subequations}
+\label{eq:equilibria_algebraic}
+\begin{align}
+\pi - (\kappa_J J^* + \kappa_A A^* + \kappa_S S^*)R^* &= 0, \label{eq:alg_R}\\
+(\beta \kappa_A A^* - \gamma \kappa_J J^*)R^* - \mu_J J^* &= 0, \label{eq:alg_J}\\
+\gamma \kappa_J J^* R^* - (\sigma + \mu_A)A^* &= 0, \label{eq:alg_A}\\
+\sigma A^* - \muS S^* &= 0. \label{eq:alg_S}
+\end{align}
+\end{subequations}
+
+
+\begin{theorem}[Existence and uniqueness of the positive equilibrium]
+\label{th:equilibrium}
+Assume \textup{(H1)} and $\muS>0$. Then system \eqref{eq:sistema_completo} has
+exactly one equilibrium point in $\Rplus$, it lies in $\Rpos$, and it is given by
+\begin{align}
+R^* &= \frac{\sigma + \mu_A}{2\beta\kappa_A}\,\Omega, \label{eq:Rstar}\\
+A^* &= \frac{2\beta\kappa_A\,\pi\gamma\,\muS\,/\,(\sigma + \mu_A)}
+            {2\beta\kappa_A\muS + \gamma(\kappa_A\muS + \kappa_S\sigma)\,\Omega},
+            \label{eq:Astar}\\
+J^* &= \frac{2\beta\kappa_A}{\gamma\kappa_J\,\Omega}\,A^*
+      \;=\;\frac{\sigma+\mu_A}{\gamma\kappa_J R^*}\,A^*, \label{eq:Jstar}\\
+S^* &= \frac{\sigma}{\muS}\,A^*, \label{eq:Sstar}
+\end{align}
+where
+\begin{equation}\label{eq:Omega}
+\Omega \;=\; 1 + \sqrt{\,1 + \frac{4\beta\kappa_A\mu_J}{\gamma\kappa_J(\sigma + \mu_A)}\,}\;>\;2 .
+\end{equation}
+\end{theorem} 
+
+The proof is in Appendix~\ref{app:equilibrium}. The following structural
+observation is the key to the whole section.
+
+
+
+\begin{remark}[The resource equilibrium does not depend on $\muS$]
+\label{rem:Rstar}
+\textcolor{blue}{
+Formula \eqref{eq:Rstar} involves neither $\muS$ nor $\pi$ nor $\kappa_S$: the
+equilibrium resource level is fixed by the juvenile--adult reproduction loop
+alone. Indeed, dividing \eqref{eq:alg_J} by $A^*$ and using \eqref{eq:alg_A}
+eliminates all compartments and leaves the scalar quadratic equation
+\begin{equation}\label{eq:quadraticR}
+\beta\kappa_A (R^*)^2 - (\sigma+\mu_A)R^* - \frac{(\sigma+\mu_A)\mu_J}{\gamma\kappa_J} \;=\; 0,
+\end{equation}
+whose constant term is negative; hence it has exactly one positive root, namely
+\eqref{eq:Rstar}. Because $R^*$ is independent of $\muS$, so is the ratio
+\begin{equation}\label{eq:ratioJA}
+\frac{J^*}{A^*} \;=\; \frac{\sigma+\mu_A}{\gamma\kappa_J R^*},
+\end{equation}
+that is, the \emph{composition} of the pre-senior population is unaffected by
+senior mortality; only its overall level, and the size of the senior compartment
+relative to it, respond to $\muS$. This is the structural reason why the
+criterion of Theorem~\ref{th:hydra-eq} below turns out not to depend on $\muS$. }
+\end{remark} 
+
+\subsection{The Hydra effect at the equilibrium level}
+\label{subsec:hydra-equilibrium}
+
+
+\textcolor{blue}{
+We can now answer, in closed form, the question raised in
+Section~\ref{subsec:hydra-quant}: for which parameter values does raising senior
+mortality raise the equilibrium population $N^*=J^*+A^*+S^*$?
+}
+
+\begin{theorem}[Criterion for the equilibrium Hydra effect]
+\label{th:hydra-eq}
+Assume \textup{(H1)} and let $N^*(\muS)=J^*+A^*+S^*$ be the total population at
+the equilibrium of Theorem~\ref{th:equilibrium}. Then, for every $\muS>0$,
+\begin{align}
+\operatorname{sign}\frac{dN^*}{d\muS} \nonumber
+& = \operatorname{sign}\Bigl[\,\kappa_S\bigl(J^*+A^*\bigr) - \bigl(\kappa_J J^* + \kappa_A A^*\bigr)\Bigr]\\
+&= \operatorname{sign}\Bigl[\,\kappa_S\bigl(\gamma\kappa_J R^*+\sigma+\mu_A\bigr)
+      - \kappa_J\bigl(\gamma\kappa_A R^*+\sigma+\mu_A\bigr)\Bigr],\label{eq:dNstar}
+\end{align}
+and this sign is independent of $\muS$. Consequently $N^*$ is strictly monotone
+on $(0,\infty)$, and the Hydra effect occurs at the equilibrium level---for
+\emph{every} value of the senior mortality---if and only if
+\begin{equation}\label{eq:hydra-criterion}
+\kappa_S \;>\; \frac{\kappa_J J^* + \kappa_A A^*}{J^*+A^*}.
+\end{equation}
+Moreover $N^*$ interpolates monotonically between the explicit limits
+\begin{equation}\label{eq:Nlimits}
+\lim_{\muS\to 0^+}N^*(\muS)=\frac{\pi}{\kappa_S R^*},
+\qquad
+\lim_{\muS\to \infty}N^*(\muS)
+=\frac{\pi\,\bigl(\gamma\kappa_J R^*+\sigma+\mu_A\bigr)}
+       {\kappa_J R^*\bigl(\gamma\kappa_A R^*+\sigma+\mu_A\bigr)} .
+\end{equation}
+\end{theorem}
+
+
+\textcolor{blue}{The proof is in Appendix~\ref{app:hydra-eq}. Criterion
+\eqref{eq:hydra-criterion} has a transparent biological reading, and it is
+exactly the resource-release mechanism described in
+Section~\ref{subsec:hydra-quant}: the right-hand side is the mean per-capita
+consumption rate of the pre-senior population, weighted by its (\,$\muS$-independent,
+by Remark~\ref{rem:Rstar}\,) composition. Killing seniors frees resource at rate
+$\kappa_S$ per individual and costs one individual of population; the freed
+resource is taken up by juveniles and adults at the average rate
+$(\kappa_J J^*+\kappa_A A^*)/(J^*+A^*)$. The Hydra effect occurs precisely when
+seniors are the heavier consumers of the two, i.e.\ when a senior is worth more
+to the population dead---as freed resource---than alive. Note in particular that
+$\kappa_S\ge\max\{\kappa_J,\kappa_A\}$ is sufficient, and
+$\kappa_S\le\min\{\kappa_J,\kappa_A\}$ is sufficient for the opposite,
+intuitive response; the interesting regime is the intermediate one, where the
+outcome is decided by the composition \eqref{eq:ratioJA}.}
+
+
+\begin{remark}
+Theorem~\ref{th:hydra-eq} also explains why increases in juvenile or adult
+mortality are not expected to produce Hydra responses in this model, in agreement
+with the numerical findings of Ref.~\refcite{Sierra2025}: $\mu_J$ and $\mu_A$ enter
+\eqref{eq:quadraticR} and hence shift $R^*$ itself, destroying the reproduction
+loop, whereas $\muS$ acts only on a compartment that consumes but does not
+reproduce. This is why we single out $\muS$ as the control variable.
+\end{remark}
+
+\textcolor{red}{Definir si dejar lo que está desde Remark 4.1 hasta acá, o dejar acá un párrafo citando el paper del MACI o mandar todo esto al apéndice y dejar acá un párrafo sobre esto}
+
+\subsection{Local asymptotic stability}
+
+
+\begin{theorem}[Stability for large senior mortality]
+\label{th:stability}
+Assume \textup{(H1)} and fix all parameters other than $\muS$. Then there exists a threshold $\bar{\mu}_{S} \ge 0$ such that $E^*$ is locally asymptotically stable, for every $\muS>\bar{\mu}_{S}$.
+\end{theorem}
+
+The proof is given in Appendix~\ref{app:stability}. The mechanism is the
+following: $\muS$ enters the Jacobian \eqref{eq:jacobian} explicitly only through
+the entry $a_{44}=-\muS$, while the remaining entries depend on $\muS$ only
+through the equilibrium and stay bounded as $\muS\to\infty$. Regarded as a
+polynomial in $\muS$, and computing the expressions related to the Routh--Hurwitz criterion,  $\Delta_3$ is therefore cubic, and we show that its leading
+coefficient is bounded below by a positive constant on $[\delta,\infty)$ for any
+$\delta>0$. Hence $\Delta_3(\muS)\to+\infty$ and the threshold $\bar{\mu}_{S}$ exists,
+being the largest real root of $\Delta_3$ (and $\bar{\mu}_{S}=0$ if there is none).
+
+\begin{remark}
+For the parameter set used in Section~\ref{sec:numerics} one finds
+$\Delta_3(\muS)>0$ for all $\muS>0$, i.e.\ $\bar{\mu}_{S}=0$: the positive equilibrium
+is locally asymptotically stable throughout the admissible range
+$[\mumin,\mumax]$. This is consistent with the trajectories of
+Figures ~\ref{sec:numerics} relaxing monotonically to the
+corresponding steady states.
+\end{remark}
+
+
+\subsection{Analytical development of the optimal control}
+\label{sec:existence}
+
+%======================================================================================================
+
+We now turn to the optimal control problem described in section \ref{subsec:Opt-Cont-Form}.
+Since the cite reference Ref.~\refcite{Clarke2013}  is set for minimization, we will explicitly add a sign to the functional that we are looking to maximize. Therefore we consider
+\begin{equation}\label{eq:minform}
+\ell(x(T)) := -\,b\,\bigl(J(T)+A(T)+S(T)\bigr),
+\qquad
+\Lambda(t,x,u) := -\,a\,\bigl(J+A+S\bigr),
+\end{equation}
+the problem is to minimize $\mathcal{J}[\muS]:=\ell(x(T))+\int_0^T\Lambda(t,x(t),u(t))\,dt
+= -\mathcal{N}[\muS]$ over $\mathcal{U}$, subject to \eqref{eq:IVP}.
+
+ Before analysing first order necessary conditions that an optimal solution must satisfy, we prove the existence of such optimal control. 
+
+\begin{theorem}[Existence of an optimal control]
+\label{th:existence}
+Assume \textup{(H1)--(H3)} and let $T>0$, $a,b\ge0$. Then problem
+\eqref{eq:obj-funct}--\eqref{eq:control_restriction} admits at least one
+solution: there exist $\muS^*\in\mathcal{U}$ and a corresponding state trajectory
+$x^*=\Xbf[\muS^*]$ such that
+$\mathcal{N}[\muS^*]\ge\mathcal{N}[\muS]$ for every $\muS\in\mathcal{U}$.
+\end{theorem}
+
+The proof of this existence result is given in Appendix \ref{app:existencia_control}.
+
+\medskip
+%=====================================================================
+In what follows we use 
+Pontryagin's Maximum Principle\cite{Pontryagin1962} which provides necessary conditions
+for optimality by coupling the system dynamics to an adjoint system and by
+characterizing the optimal control as the one that maximizes an associated
+Hamiltonian at each instant of time. We use it in the form given by Theorem~22.2 of
+Ref.~\refcite{Clarke2013}, whose hypotheses are met by our problem: in the
+notation of \eqref{eq:minform}, $\ell$ is linear and hence continuously
+differentiable, $\Fbf$ and $\Lambda$ are polynomial---so they are continuous and
+admit continuous derivatives $D_x\Fbf$, $D_x\Lambda$ in all variables---and the
+control set $U=[\mumin,\mumax]$ is bounded.
+
+For $\eta\in\{0,1\}$ the (pre-)Hamiltonian associated with the problem is
+\begin{equation}\label{eq:Hamiltonian}
+\mathcal{H}^{\eta}(x,\pbf,u) \;=\; \langle \pbf, \Fbf(x,u)\rangle - \eta\,\Lambda(x)
+\;=\; \langle \pbf, \Fbf(x,u)\rangle + \eta\,a\,(J+A+S),
+\end{equation}
+with $x=(R,J,A,S)$ and costate $\pbf=(p_R,p_J,p_A,p_S)$; explicitly,
+\begin{align}\label{eq:Hexplicit}
+\mathcal{H}^{\eta} = \ & \eta\,a\,(J+A+S) \notag\\
+& + p_R \bigl( \pi - (\kappa_J J + \kappa_A A + \kappa_S S)R \bigr) \notag\\
+& + p_J \bigl( \beta \kappa_A A R - \gamma \kappa_J J R - \mu_J J \bigr) \\
+& + p_A \bigl( \gamma \kappa_J J R - (\sigma + \mu_A)A \bigr) \notag\\
+& + p_S \bigl( \sigma A - \muS(t)\,S \bigr). \notag
+\end{align}
+
+\begin{theorem}[Maximum Principle; normality]
+\label{th:pmp}
+Let $(x^*,\muS^*)$ be an optimal process for
+\eqref{eq:obj-funct}--\eqref{eq:control_restriction}, which exists by
+Theorem~\ref{th:existence}. Then the problem is \emph{normal}, i.e.\ one may take
+$\eta=1$, and there exists an absolutely continuous costate
+$\pbf=(p_R,p_J,p_A,p_S):[0,T]\to\mathbb{R}^4$ such that:
+\begin{romanlist}[(iii)]
+\item \emph{(Adjoint system.)} For almost every $t\in[0,T]$,
+$\dot{\pbf}=-\,\partial\mathcal{H}/\partial x$, that is
+\begin{subequations}
+\label{eq:sistema_coestado}
+\begin{align}
+\frac{dp_R}{dt} &= p_R(\kappa_J J + \kappa_A A + \kappa_S S)
+                 - p_J(\beta \kappa_A A - \gamma \kappa_J J) - p_A\,\gamma \kappa_J J, \\
+\frac{dp_J}{dt} &= -a + p_R\,\kappa_J R + p_J(\gamma \kappa_J R + \mu_J) - p_A\,\gamma \kappa_J R, \\
+\frac{dp_A}{dt} &= -a + p_R\,\kappa_A R - p_J\,\beta \kappa_A R + p_A(\sigma+\mu_A) - p_S\,\sigma, \\
+\frac{dp_S}{dt} &= -a + p_R\,\kappa_S R + p_S\,\muS(t),
+\end{align}
+\end{subequations}
+all functions being evaluated along $(x^*,\muS^*)$.
+\item \emph{(Transversality.)}
+\begin{equation}\label{eq:transversality}
+p_R(T)=0, \qquad p_J(T)=p_A(T)=p_S(T)=b .
+\end{equation}
+\item \emph{(Maximum condition.)} For almost every $t\in[0,T]$,
+\begin{equation}\label{eq:maxcond}
+\mathcal{H}\bigl(x^*(t),\pbf(t),\muS^*(t)\bigr)
+= \max_{v\in[\mumin,\mumax]} \mathcal{H}\bigl(x^*(t),\pbf(t),v\bigr).
+\end{equation}
+\item \emph{(Constancy of the Hamiltonian.)} Since the problem is autonomous,
+there is a constant $h$ with
+$\mathcal{H}(x^*(t),\pbf(t),\muS^*(t))=h$ for a.e.\ $t\in[0,T]$.
+\end{romanlist}
+\end{theorem}
+
+% \begin{proof}
+% Theorem~22.2 of Ref.~\refcite{Clarke2013} applies, as discussed above, and
+% produces $\eta\in\{0,1\}$ and an arc $\pbf$ satisfying the nontriviality
+% condition $(\eta,\pbf(t))\ne0$ for all $t$, the adjoint equation
+% $-\dot{\pbf}=D_x\mathcal{H}^{\eta}$, the maximum condition, and the
+% transversality condition $-\pbf(T)\in\eta\nabla\ell(x^*(T))+N^L_E(x^*(T))$, where $N^L_E$ denotes the
+% limiting normal cone of nonsmooth analysis\cite{Clarke1983};
+% constancy of the Hamiltonian is the extra conclusion available in the autonomous
+% case. Here the terminal state is free, i.e.\ $E=\mathbb{R}^4$, so $N^L_E(x^*(T))=\{0\}$
+% and Corollary~22.3 of Ref.~\refcite{Clarke2013}
+% applies directly, yielding $\eta=1$. Transversality then reads
+% $\pbf(T)=-\nabla\ell(x^*(T))=b\,(0,1,1,1)^{\!\top}$ by \eqref{eq:minform}, which
+% is \eqref{eq:transversality}; and \eqref{eq:sistema_coestado} is obtained by
+% differentiating \eqref{eq:Hexplicit} with $\eta=1$.
+% \end{proof}
+
+\begin{proof}
+Theorem~22.2 of Ref.~\refcite{Clarke2013} applies, as discussed above, and
+produces $\eta\in\{0,1\}$ and an arc $\pbf$ satisfying the nontriviality
+condition $(\eta,\pbf(t))\ne0$ for all $t$, the adjoint equation
+$-\dot{\pbf}=D_x\mathcal{H}^{\eta}$, the maximum condition. Since the terminal state is free, i.e.\ $E=\mathbb{R}^4$, we obtain the 
+transversality condition $\pbf(T)=- \eta \nabla\ell(x^*(T))=b\,(0,1,1,1)^{\!\top}$ and $\eta=1$ (see Corollary~22.3 of Ref.~\refcite{Clarke2013}).
+\end{proof}
+
+
+% \begin{remark}[A direct proof of normality]
+% Normality can also be seen directly, without invoking Corollary~22.3, and the
+% argument is worth recording. Suppose $\eta=0$. Then the terms $-a$ disappear from
+% \eqref{eq:sistema_coestado} and the transversality condition becomes
+% $\pbf(T)=(0,0,0,0)$. The resulting system is a \emph{linear}, homogeneous system
+% of ordinary differential equations for $\pbf$ with bounded measurable
+% coefficients (the states being bounded by Theorem~\ref{th:wellposed}), so by
+% uniqueness of solutions of linear systems $\pbf\equiv\vec{0}$ on $[0,T]$. Then
+% $(\eta,\pbf(t))=0$ for every $t$, contradicting the nontriviality condition.
+% Hence $\eta\neq0$, and after rescaling we may take $\eta=1$.
+% \end{remark}
+\textcolor{red}{revisar desde acá}
+
+\subsection{The switching function and the bang--bang structure}
+
+Isolating in \eqref{eq:Hexplicit} the terms that depend on the control, we obtain
+\begin{equation}\label{eq:Hsplit}
+\mathcal{H} \;=\; g(t) \;+\; \phi(t)\,\muS(t),
+\qquad
+\end{equation}
+where the function $g(t)$ doesn't dependes on $\mu_{s}(t)$, and we define the \textbf{switching function}
+\begin{equation}\label{eq:switching}
+\phi(t) \;:=\; -\,p_S(t)\,S(t).
+\end{equation}
+Maximizing $\mathcal{H}$ with respect to $\muS(t)\in[\mumin,\mumax]$ is therefore
+equivalent to maximizing $\phi(t)\muS(t)$, and since $S(t)>0$ for all $t$ by
+Theorem~\ref{th:wellposed}, the sign of $\phi$ is simply the opposite of the sign
+of $p_S$. We distinguish three cases:
+\begin{itemlist}
+\item if $\phi(t)>0$ (i.e.\ $p_S(t)<0$), the maximum is attained at the largest
+  admissible value, so $\muS^*(t)=\mumax$;
+\item if $\phi(t)<0$ (i.e.\ $p_S(t)>0$), it is attained at the smallest one, so
+  $\muS^*(t)=\mumin$;
+\item if $\phi$ vanishes on a set of positive measure, the Hamiltonian is
+  independent of $\muS$ there and the control may be \emph{singular}.
+\end{itemlist}
+This yields the characterization of the optimal control as being of
+\emph{bang--bang} type:
+\begin{equation}
+\label{eq:control_optimo}
+\muS^*(t) =
+\begin{cases}
+\mumin & \text{if } \phi(t)<0, \text{ i.e. } p_S(t)S(t) > 0,\\[2pt]
+\mumax & \text{if } \phi(t)>0, \text{ i.e. } p_S(t)S(t) < 0,
+\end{cases}
+\qquad \text{for a.e. } t\in[0,T].
+\end{equation}
+
+The following elementary computation is the key to everything that follows.
+
+\begin{lemma}
+\label{lem:phidot}
+Along any extremal, $\phi$ is absolutely continuous and
+\begin{equation}\label{eq:phidot}
+\dot\phi(t) \;=\; S(t)\bigl(a - \kappa_S R(t)\,p_R(t)\bigr) \;-\; \sigma A(t)\,p_S(t).
+\end{equation}
+In particular $\dot\phi$ does not involve $\muS$.
+\end{lemma}
+
+\begin{proof}
+Differentiating \eqref{eq:switching} and using \eqref{eq:dS} and the last
+equation of \eqref{eq:sistema_coestado},
+\[
+\dot\phi = -\dot p_S S - p_S\dot S
+= -\bigl(-a+\kappa_S R\,p_R+\muS p_S\bigr)S - p_S\bigl(\sigma A-\muS S\bigr)
+= S\bigl(a-\kappa_S R\,p_R\bigr)-\sigma A\,p_S,
+\]
+the two terms $\mp\muS p_S S$ cancelling.
+\end{proof}
+
+Lemma~\ref{lem:phidot} is the standard reflection of the fact that the control
+enters the dynamics linearly and the cost not at all; it has two immediate
+consequences. The first characterizes singular arcs.
+
+\begin{corollary}
+\label{cor:singular}
+A singular arc on an interval $I\subset[0,T]$ requires the two identities
+\begin{equation}\label{eq:singularcond}
+p_S\equiv 0 \qquad\text{and}\qquad \kappa_S\,R(t)\,p_R(t)\equiv a
+\qquad \text{on } I .
+\end{equation}
+In particular, when $a=0$ a singular arc requires $p_S\equiv p_R\equiv0$ on $I$.
+\end{corollary}
+
+\begin{proof}
+On a singular arc $\phi\equiv0$; since $S>0$, this gives $p_S\equiv0$ on $I$ and also $\dot\phi\equiv0$ on $I$. Substituting $p_S\equiv0$ into \eqref{eq:phidot}
+gives $S(a-\kappa_S R\,p_R)\equiv0$, and $S>0$ yields the second identity. If
+$a=0$ this reads $\kappa_S R\,p_R\equiv0$, and $\kappa_S R>0$ forces
+$p_R\equiv0$.
+\end{proof}
+
+The second consequence is a genuine structural result, and it accounts for the
+terminal behaviour observed numerically in Section~\ref{sec:numerics}.
+
+\begin{theorem}
+\label{th:terminal-arc}
+Assume \textup{(H1)--(H3)} and $(a,b)\neq(0,0)$, $a,b\ge0$. Let $(x^*,\muS^*)$ be
+an optimal process. Then there exists $\varepsilon>0$ such that
+\begin{equation}\label{eq:terminalarc}
+\muS^*(t)=\mumin \qquad \text{for a.e. } t\in(T-\varepsilon,\,T).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{th:wellposed}, $S(T)>0$ and $A(T)>0$; by
+\eqref{eq:transversality}, $p_R(T)=0$ and $p_S(T)=b$. We distinguish the two
+possible cases.
+
+\emph{Case $b>0$.} Then $\phi(T)=-p_S(T)S(T)=-b\,S(T)<0$. Since $\phi$ is
+continuous, there is $\varepsilon>0$ with $\phi<0$ on $(T-\varepsilon,T]$, and
+\eqref{eq:control_optimo} gives $\muS^*=\mumin$ a.e.\ there.
+
+\emph{Case $b=0$ (hence $a>0$).} Then $\phi(T)=0$, and by Lemma~\ref{lem:phidot},
+using $p_R(T)=0$ and $p_S(T)=0$,
+\[
+\dot\phi(T) \;=\; S(T)\bigl(a-\kappa_S R(T)\cdot 0\bigr)-\sigma A(T)\cdot 0
+\;=\; a\,S(T) \;>\;0 .
+\]
+Thus $\phi(T)=0$ with $\dot\phi(T)>0$, so $\phi(t)<0$ for $t<T$ sufficiently
+close to $T$, and again \eqref{eq:control_optimo} gives $\muS^*=\mumin$ a.e.\ on
+some interval $(T-\varepsilon,T)$.
+\end{proof}
+
+\begin{remark}\label{rem:coda}
+Theorem~\ref{th:terminal-arc} proves that the terminal arc at $\mumin$---the
+``coda'' described in Section~\ref{sec:numerics}---is not an artifact of a
+particular initial condition or of a particular choice of weights: it is a
+necessary feature of \emph{every} optimal strategy. The biological reading is the
+one anticipated in Section~\ref{subsec:hydra-quant} and visible in
+Figure~\ref{fig:figure2d}: lowering senior mortality just before the census date
+produces a rapid transient increase of $S$, while $J$ and $A$ decay on a slower
+time scale, so that $N=J+A+S$ overshoots the highest attainable steady state over
+a short final window. Note that $\varepsilon$ is governed by the terminal data of
+the costate and not by $x_0$, which explains why the duration of the final arc is
+observed to be essentially the same for all the initial conditions considered in
+Section~\ref{sec:numerics}.
+\end{remark}
+
+\begin{remark}
+Combining \eqref{eq:control_optimo} with Lemma~\ref{lem:phidot}, a switching time
+$t_s$ is \emph{regular} when $\phi(t_s)=0$ and $\dot\phi(t_s)\neq0$; since
+$\phi(t_s)=0$ forces $p_S(t_s)=0$, \eqref{eq:phidot} gives
+$\dot\phi(t_s)=S(t_s)\bigl(a-\kappa_S R(t_s)p_R(t_s)\bigr)$, so the switch is
+regular if and only if $\kappa_S R(t_s)p_R(t_s)\neq a$ at that instant. In
+particular $\phi$ crosses zero transversally and the switching times are
+isolated, which rules out accumulation of switches and, by
+Theorem \eqref{eq:control_optimo}, yields uniqueness of the optimal control on the
+corresponding extremal.
+\end{remark}
+
+\newpage
+
+%=====================================================================
+\section{Numerical results and the turnpike structure}
+\label{sec:numerics}
+%=====================================================================
+Having found the bang bang structure of the solution \ref{eq:control_optimo} to the optimal control problem stated in \ref{subsec:Opt-Cont-Form}, we find the switching times by numerical means. It is a two-point boundary value problem given by the state
+equations \eqref{eq:sistema_completo}, the adjoint equations
+\eqref{eq:sistema_coestado}, the transversality conditions
+\eqref{eq:transversality} and the control characterization
+\eqref{eq:control_optimo}. Using a classical forward-backward sweeping method \cite{McAsey2012}, the $\muS (t)$ that optimizes the functional \ref{eq:obj-funct} is characterized by the switching times at which the senior mortality changes from its maximum value to its minimum value or \textit{viceversa}. On ~\ref{app:parametros}, we list every parameter value considered for the simulations. For the life history traits we used always the parameters that we already showed result in Hydra effect when increasing senior mortality. The remaining paramaters, which are, $a$, $b$, the weighting coeffcients of the functional, $T$, which is the total time of the simulation, and the interval $[\mu_{min}, \mu_{max}]$, are selected for every simulation presented in this section. 
+% On the basis of this we expect the system to select $\muS=\mumax$ over some
+% interval of time, since the population size is then larger than at the
+% equilibrium associated with $\muS=\mumin$. This interval, however, will not
+% exhaust the time horizon: a decrease in mortality generates a transient that
+% further increases the population size of consumers. This happens because of the
+% delay (the separation of time scales) between the direct effect of the mortality
+% change on the $S$ compartment and its indirect effect on the rest of the
+% population, mediated by the resource $R$. This transient is fast and always
+% occurs in the final stretch of the optimal control---as
+% Theorem~\ref{th:terminal-arc} now shows must be the case.
+\\
+
+We will analize Fig.~\ref{fig:figure3} for comparing the optimal case with non optimal starting in the same initial condition. The first situation that we will consider can be appreciated in ~\ref{fig:figure3a}. Here, the initial population for each stage is exactly $1$, and we compute the optimal solution and optimal control: after the switching time the population density performs an increasing movement finding a maximum at the final time. \\
+The second situation is exposed in ~\ref{fig:figure3b}. Now, we consider a $\mu_{s}(t)$ function that manage similar to the optimal, excepting for a premature selection of the switching time: after the switch, the population density shows the same increase but a decrease after that, that doesn't compensates functional criterion. \\
+The third situation lies in ~\ref{fig:figure3d}, and consist on some $\mu_{s}(t)$ that switch more than one time, showing that a large time with $\mu_{s}=\mu_{min}$ can produce a significative decrease on the total population density.  
+
+\begin{figure}[ht]
+\centering
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Imágenes/hydra1.png}
+    \caption{}
+    \label{fig:figure3a}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PRUEBAS/OTRA/pre-optim-switch.png}
+    \caption{}
+    \label{fig:figure3b}
+\end{subfigure}
+\\[6pt]
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PRUEBAS/OTRA/optimal-switching-time.png}
+    \caption{}
+    \label{fig:figure3c}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{PRUEBAS/OTRA/fig3.d.png}
+    \caption{}
+    \label{fig:figure3d}
+\end{subfigure}
+\caption{Responses of model \eqref{eq:sistema_completo} to changes in the senior mortality rate, considering the initial condition $(R_{0},1,0,0)$. (a) Computed optimal control $\mu_{s}(t)=\mu_{s}^{*}(t)$, showing the final "coda" after the switching time. (b) Solution obtained using a $\mu_{s}(t)$ similar to the optimal one, but with a premature switching time. Note that the total population decreases over an arbitrarily small final time interval. (c) By evaluating different functions of this type ($\mu=\mu_{max}$ and $\mu=\mu_{min}$ before and after different switching times), the functional reaches its maximum value precisely at the optimal switching time. (d) An example computed with a multiple switching strategy.}
+\label{fig:figure3}
+\end{figure}
+
+
+
+% \begin{figure}[h]
+%     \centering
+% \includegraphics[width=0.5\linewidth]{Imágenes/hydra1.png}
+%     \caption{Optimal control scenario for a given population}
+%     \label{fig:hydra1}
+% \end{figure}
+
+\newpage
+
+Regarding the optimal scenarios, 
+we first consider the problem starting from biologically plausible initial data
+corresponding to equilibria of the system associated with mortality values $\muS$
+between $\mumin$ and $\mumax$. In all these cases, for $T$ large enough, the
+optimal strategy consists of two phases. The first, which is the longer one and
+grows proportionally with $[0,T]$, takes the value $\muS=\mumax$. The second,
+which is shorter and whose duration is essentially fixed, consists in selecting
+$\muS=\mumin$; this final arc---the \emph{coda}---always increases the value of
+the state at the final time, through the transient described above. Its existence
+is guaranteed by Theorem~\ref{th:terminal-arc}, and the fact that its duration is
+insensitive to the initial data is explained in Remark~\ref{rem:coda}. This is
+illustrated in Figure~\ref{fig:optimalfigures} starting with initial data corresponding to $\mu_{s}=2.5$ (an intermediate level of $\mu_{s}$ inside the interval between $\mu_{min}=1$ and $\mu_{max}=3.6$), corresponding to $\mu_{s}=\mu_{min}$, then $\mu_{s}=\mu_{max}$, and finally starting on an condition that doesn't correspond to any equilibrum situation.
+
+%\begin{figure}[pb]
+%\centerline{\includegraphics[width=4in]{Imágenes/dat1.png}}
+%\vspace*{8pt}
+%\caption{Optimal state trajectories and control for initial values corresponding
+%to the equilibrium of an intermediate mortality value ($\muS=2.5$). The optimal
+%strategy is $\mumax$ followed by a short terminal arc at $\mumin$.}
+%\label{fig:sol_mu_2_5}
+%\end{figure}
+
+%\begin{figure}[pb]
+%\centerline{\includegraphics[width=4in]{Imágenes/dat2.png}}
+%\vspace*{8pt}
+%\caption{Optimal state trajectories and control for initial values corresponding
+%to the equilibrium of $\muS=\mumin=1$.}
+%\label{fig:sol_mu_1}
+%\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{PRUEBAS/OTRA/finalmage.png}
+    \caption{Optimal trajectories with different initial data}
+    \label{fig:optimalfigures}
+\end{figure}
+
+In the latter case, while the terminal phase of the trajectory remains unchanged, the initial phase may feature an additional arc at $\mumin$. This contributes to sustaining the population at a higher level for a prolonged duration, resulting in a slower decay toward the $\mu_{max}$ equilibrium prior to entering the aforementioned regime. Figure~\ref{fig:optimalfigures} demonstrates this behavior using large initial data. An analogous effect is observed with small initial data: initializing with $\mu_{s}=\mu_{min}$ induces rapid population growth, thereby locally maximizing the total population.
+
+%\begin{figure}[pb]
+% \centerline{\includegraphics[width=4in]{Imágenes/dat3.png}}
+%\centerline{\includegraphics[width=4in]{PRUEBAS/OTRA/control-optimo-desde-lejos.png}}
+
+\vspace*{8pt}
+\caption{Optimal state trajectories and control for initial values far from the
+equilibria, displaying a double-switch strategy.}
+\label{fig:sol_far}
+\end{figure}
+
+Overall, these observations can be interpreted as follows. When maximizing both
+the value of $N$ at the final time and the integral of $N(t)$ over $[0,T]$, the
+optimal solutions have at most two switches. Splitting $[0,T]$ into
+$[0,t_1]\cup[t_1,t_2]\cup[t_2,T]$, the first and last subintervals are shorter
+than the intermediate one for $T$ sufficiently large; as $T$ grows, the
+intermediate interval, on which $\muS=\mumax$, occupies a proportion of $[0,T]$
+tending to one.
+
+This type of behaviour, known as the \emph{turnpike property}, has been observed
+and extensively studied, primarily for finite-dimensional optimal control
+problems arising in economics. We refer to Trélat and Zuazua\cite{Trelat2015} as
+one of the key papers on the subject, where a general version of the turnpike
+property is proved that is applicable to nonlinear dynamical models.
+
+Furthermore, the optimal strategy consists in taking $\muS=\mumax$ on the
+intermediate interval in order to bring the trajectory close to the highest
+equilibrium---which both makes the integral larger and approaches a high value of
+$N(T)$---and then, always, a short final stretch with $\muS=\mumin$, which causes
+a sharp increase of $S(t)$ while $J(t)$ and $A(t)$ decrease on a slower scale, so
+that on that short interval close to the final time the sum $N=J+A+S$ reaches a
+value greater than the highest attainable equilibrium.
+
+If the initial datum is close to the equilibria corresponding to $\mumin$ or
+$\mumax$ (and this holds for all intermediate values as well), the optimal
+strategy consists only of the last two intervals, i.e.\ $t_1=0$. If instead the
+initial datum is far from the equilibria corresponding to values between $\mumin$
+and $\mumax$, a first short interval with $\muS=\mumin$ appears, because the
+trajectories evolve more slowly with this value of $\muS$, which allows the
+system to accumulate higher values of $N$ in the integral.
+
+%=====================================================================
+\section{Discussion}
+\label{sec:discussion}
+%=====================================================================
+
+We have shown that, in a stage-structured consumer--resource model, the Hydra
+effect can be recast as the outcome of an optimal control principle. Three
+results support this reading.
+
+First, the model is well posed as a control system: for every measurable mortality
+profile the state equation has a unique positive global solution, and these solutions obey a bound that does not depend on the control
+(Theorem~\ref{th:wellposed}). This is what allows the existence theory of
+Ref.~\refcite{Clarke2013} to be applied rigorously
+(Theorem~\ref{th:existence}).
+
+Second, the Hydra effect at the equilibrium level is governed by a single
+explicit inequality, \eqref{eq:hydra-criterion}: the effect occurs exactly when
+seniors consume the limiting resource at a higher rate than the
+composition-weighted average of juveniles and adults. The criterion does not
+depend on $\muS$, so within this model the equilibrium Hydra effect is an
+all-or-nothing property of the life-history parameters, not a phenomenon confined
+to a window of mortality values.
+
+Third, because the control enters the dynamics linearly and the cost not at all,
+the optimal strategies are necessarily bang--bang, and every one of them
+terminates with an arc at minimal mortality (Theorem~\ref{th:terminal-arc}).
+Numerically, the optimal strategy spends an asymptotically full fraction of the
+horizon at $\mumax$---the Hydra regime---followed by the short terminal arc; the
+structure is a turnpike. In other words, within the whole infinite-dimensional
+family of admissible mortality profiles, the best strategy for the population is
+to \emph{sustain high senior mortality}, which is precisely the content of the
+Hydra effect, promoted here from an observation about constant perturbations to
+the solution of an optimization problem.
+
+Several questions remain open. The most immediate is whether singular arcs can be
+excluded altogether for this model, which by Corollary~\ref{cor:singular} amounts
+to showing that the pair of identities \eqref{eq:singularcond} cannot hold on a
+set of positive measure; this would upgrade
+Theorem~\ref{eq:control_optimo}(iii) to an unconditional uniqueness statement and
+bound the number of switches. A second is a proof of the turnpike property for
+this specific system in the framework of Ref.~\refcite{Trelat2015}, which would
+require a controllability and a hyperbolicity analysis around the optimal steady
+state of the static problem. A third is the extension of the criterion
+\eqref{eq:hydra-criterion} to models with more life stages, where the weighted
+average on its right-hand side should be replaced by one over all reproducing and
+pre-reproducing compartments.
+
+%=====================================================================
+\section*{Acknowledgment}
+%=====================================================================
+The authors thank the reviewers and colleagues for their invaluable feedback on
+the manuscript.
+
+%=====================================================================
+\begin{thebibliography}{00}
+
+\bibitem{Perko2001} L. Perko, \textit{Differential Equations and Dynamical
+Systems}, 3rd ed. (Springer, New York, 2001).
+
+\bibitem{Hale1980} J. K. Hale, \textit{Ordinary Differential Equations}, 2nd ed.
+(Krieger, Malabar, 1980).
+
+\bibitem{Coddington1955} E. A. Coddington and N. Levinson, \textit{Theory of
+Ordinary Differential Equations} (McGraw--Hill, New York, 1955).
+
+\bibitem{Clarke1983} F. H. Clarke, \textit{Optimization and Nonsmooth Analysis}
+(Wiley-Interscience, New York, 1983).
+
+\bibitem{Clarke2013} F. H. Clarke, \textit{Functional Analysis, Calculus of
+Variations and Optimal Control}, Graduate Texts in Mathematics, Vol.~264
+(Springer, London, 2013).
+
+\bibitem{Pontryagin1962} L. S. Pontryagin, V. G. Boltyanskii, R. V. Gamkrelidze
+and E. F. Mishchenko, \textit{The Mathematical Theory of Optimal Processes}
+(Wiley-Interscience, New York, 1962).
+
+\bibitem{Trelat2015} E. Trélat and E. Zuazua, The turnpike property in
+finite-dimensional nonlinear optimal control, \textit{J. Differential Equations}
+{\bf 258} (2015) 81--114.
+
+\bibitem{Balderrama2022} R. Balderrama, J. Peressutti, J. P. Pinasco, F. Vazquez
+and C. Sánchez de la Vega, Optimal control for a SIR epidemic model with limited
+quarantine, \textit{Sci. Rep.} {\bf 12} (2022) 12583.
+
+\bibitem{Lambert2023} T. D. Lambert, P. B. McIntyre, K. N. Moody and S. P.
+Ellner, Optimizing invader suppression to restore native species: Leveraging
+species traits to overcome collateral damage, \textit{J. Appl. Ecol.} {\bf 60}
+(2023) 2636--2651.
+
+\bibitem{Abrams2002} P. A. Abrams, Will raising consumer mortality increase
+predator densities?, \textit{Ecology} {\bf 83} (2002) 2798--2808.
+
+\bibitem{Abrams2009} P. A. Abrams, When does greater mortality increase
+population size? The long history and diverse mechanisms underlying the hydra
+effect, \textit{Ecol. Lett.} {\bf 12} (2009) 462--474.
+
+\bibitem{Schroder2014} A. Schröder, A. van Leeuwen and T. C. Cameron, When less
+is more: positive population-level effects of mortality, \textit{Trends Ecol.
+Evol.} {\bf 29} (2014) 614--624.
+
+\bibitem{deRoos2020} A. M. de Roos, Effects of life history and individual
+development on community dynamics: a review of counterintuitive consequences,
+\textit{Ecol. Res.} {\bf 35} (2020) 930--946.
+
+\bibitem{deRoos2021} A. M. de Roos, Dynamic population stage structure due to
+juvenile--adult asymmetry stabilizes complex ecological communities,
+\textit{Proc. Natl. Acad. Sci. U.S.A.} {\bf 118} (2021) e2023709118.
+
+\bibitem{Peeters2022} B. Peeters, V. Grøtan, M. Gamelon \textit{et al.},
+Harvesting can stabilise population fluctuations and buffer the impacts of
+extreme climatic events, \textit{Ecol. Lett.} {\bf 25} (2022) 2117--2131.
+
+\bibitem{Martins2011} A. C. R. Martins, Change and aging senescence as an
+adaptation, \textit{PLoS ONE} {\bf 6} (2011) e24328.
+
+\bibitem{Sierra2025} C. Sierra, J. Maxwell, N. Flaibani, C. Sánchez de la Vega,
+A. C. Ventura, N. J. Lavagnino and M. Blaustein, Coevolution of cooperative
+lifestyles and reduced cancer prevalence in mammals, \textit{Sci. Adv.} {\bf 11}
+(46) (2025).
+
+\bibitem{Itzkovitz2012} S. Itzkovitz, I. C. Blat, T. Jacks, H. Clevers and A. van
+Oudenaarden, Optimality in the development of intestinal crypts, \textit{Cell}
+{\bf 148} (2012) 608--619.
+
+\bibitem{Wan2017} F. Y. M. Wan and G. A. Enciso, Optimal proliferation and
+differentiation of \textit{Chlamydia trachomatis}, \textit{Stud. Appl. Math.}
+{\bf 139} (2017) 129--178.
+
+\bibitem{Wan2010} F. Y. M. Wan, C.-S. Lin and A. D. Lander, Hypothesis testing
+and the evolution of genetic instability in cancer, \textit{Math. Biosci.}
+(2010).
+
+\bibitem{McAsey2012} M. McAsey, L. Mou and W. Han, Convergence of the forward-backward sweep method in optimal control, \textit{Computational Optimization and Applications}, 53(1):207--226 (2012).
+
+\bibitem{Wang2012} Z. Wang, Evolution of genetic instability in heterogeneous
+tumours, \textit{J. Theor. Biol.} (2012).
+
+\bibitem{Worsdorfer2008} P. Wörsdörfer \textit{et al.}, Optimality principles in
+cellular signalling processes, \textit{Cell. Signal.} (2008).
+
+\bibitem{Trelat2005} E. Tr\'elat, \textit{Contr\^ole Optimal: th\'eorie et applications}, 2nd ed. (Vuibert, Paris, 2005)
+
+\bibitem{Bullo2024} F. Bullo, \textit{Lectures on Network Systems}, 1.7 ed. (Kindle Direct Publishing, Santa Barbara, 2024)
+
+\bibitem{}
+
+\end{thebibliography}
+
+%=====================================================================
+\newpage
+\appendix
+\section{Mathematical Appendix}
+%=====================================================================
+
+\subsection{Proof of Theorem~\ref{th:wellposed}}
+\label{app:wellposed}
+
+Throughout this subsection $\muS\in\mathcal{U}$ is fixed and $\Fbf$ is the map
+\eqref{eq:sistemaF}.
+
+\begin{lemma}[Local existence and uniqueness]
+\label{lem:local}
+Under \textup{(H1)--(H3)} the initial value problem \eqref{eq:IVP} has a unique
+solution, in the sense of Remark~\ref{rem:caratheodory}, on a maximal interval of
+existence $I(x_0)=[0,t_{\max})$ with $t_{\max}\in(0,+\infty]$.
+\end{lemma}
+
+\begin{proof}
+We verify the Carath\'eodory conditions. \cite{Trelat2005}
+\begin{romanlist}[(iii)]
+\item For each fixed $x\in\mathbb{R}^4$, $t\mapsto\Fbf(t,x)$ is measurable: the
+  first three components are constant in $t$, and the fourth is
+  $\sigma A-\muS(t)S$ with $\muS$ measurable. Moreover, for each $x$ we have that $\| F(t,x)\|\le C_1+C_2 \mu_{max}$, which is integrable in $[0,t_{max})$.
+\item For a.e.\ $t$, $x\mapsto\Fbf(t,x)$ is a polynomial map, hence continuous
+  and continuously differentiable; consequently it is locally Lipschitz,
+  \emph{uniformly in $t$}. % Indeed, the Jacobian $D_x\Fbf$ has entries that are
+ % polynomials in $x$ with coefficients depending on $t$ only through $\muS(t)$,
+ % for instance
+  %\[
+  %\frac{\partial F_1}{\partial R}=-(\kappa_J J+\kappa_A A+\kappa_S S),\qquad
+  % \frac{\partial F_1}{\partial J}=-\kappa_J R,\qquad
+  % \frac{\partial F_4}{\partial S}=-\muS(t),
+  % \]
+  % and $|\muS(t)|\le\mumax$ by (H3). Hence, for every $r>0$,
+  % $L_r:=\operatorname*{ess\,sup}_{t}\sup_{|x|\le r}\|D_x\Fbf(t,x)\|<\infty$ and
+  % $|\Fbf(t,x)-\Fbf(t,y)|\le L_r|x-y|$ for $|x|,|y|\le r$ and a.e.\ $t$.
+\end{romanlist}
+Carath\'eodory's existence theorem together with the Lipschitz condition (ii)
+gives a unique absolutely continuous local solution, which can be extended to a
+maximal interval $[0,t_{\max})$.
+\end{proof}
+
+\begin{lemma}[Positive invariance]
+\label{lem:positivity}
+Under \textup{(H1)--(H3)}, the solution of Lemma~\ref{lem:local} satisfies
+$\Xbf(t)\in\Rpos$ for every $t\in[0,t_{\max})$. More precisely, writing
+$c(t):=\kappa_J J(t)+\kappa_A A(t)+\kappa_S S(t)$,
+\begin{align}
+R(t) &\;=\; R_0\,e^{-\int_0^t c}\;+\;\pi\!\int_0^t e^{-\int_s^t c}\,ds \;\ge\; R_0\,e^{-\int_0^t c}\;>\;0, \label{eq:Rvar}\\
+J(t) &\;\ge\; J_0\,e^{-\int_0^t (\gamma\kappa_J R(\tau)+\mu_J)\,d\tau}\;>\;0, \label{eq:Jlow}\\
+A(t) &\;\ge\; A_0\,e^{-(\sigma+\mu_A)t}\;>\;0, \label{eq:Alow}\\
+S(t) &\;\ge\; S_0\,e^{-\mumax t}\;>\;0. \label{eq:Slow}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Equation \eqref{eq:dR} is linear in $R$ with continuous coefficient $c(t)$, so
+the variation-of-constants formula gives \eqref{eq:Rvar} verbatim---note that
+this requires no sign information on $J,A,S$, and that both terms on the
+right-hand side of \eqref{eq:Rvar} are then automatically non-negative once
+$R_0>0$ and $\pi>0$. Hence $R(t)>0$ on the whole of $[0,t_{\max})$.
+
+Knowing $R>0$, the remaining three equations form the linear non-autonomous
+system
+\begin{equation}\label{eq:linearY}
+\frac{d}{dt}\begin{pmatrix} J \\ A \\ S \end{pmatrix}
+= \mathbf{M}(t)\begin{pmatrix} J \\ A \\ S \end{pmatrix},
+\qquad
+\mathbf{M}(t)=\begin{pmatrix}
+-\gamma \kappa_J R(t) - \mu_J & \beta \kappa_A R(t) & 0 \\
+\gamma \kappa_J R(t) & -(\sigma + \mu_A) & 0 \\
+0 & \sigma & -\muS(t)
+\end{pmatrix}.
+\end{equation}
+All off-diagonal entries of $\mathbf{M}(t)$ are non-negative (they equal
+$\beta\kappa_A R$, $\gamma\kappa_J R$, $\sigma$ or $0$), i.e.\ $\mathbf{M}(t)$ is
+a Metzler matrix for a.e.\ $t$; consequently the non-negative orthant
+$\mathbb{R}^3_+$ is invariant for \eqref{eq:linearY} \cite[Theorem 10.6]{Bullo2024}. The strict lower bounds
+follow by discarding the (non-negative) coupling terms: for instance from
+\eqref{eq:dJ},
+$\dot J=\beta\kappa_A AR-(\gamma\kappa_J R+\mu_J)J\ge-(\gamma\kappa_J R+\mu_J)J$,
+and Gronwall's inequality gives \eqref{eq:Jlow}; similarly
+$\dot A\ge-(\sigma+\mu_A)A$ gives \eqref{eq:Alow}, and
+$\dot S\ge-\muS(t)S\ge-\mumax S$ gives \eqref{eq:Slow}.
+\end{proof}
+
+\begin{lemma}[A~priori bounds, uniform in the control]
+\label{lem:bounds}
+Under \textup{(H1)--(H3)}, for every $t\in[0,t_{\max})\cap[0,T]$ and every
+$\muS\in\mathcal{U}$,
+\begin{equation}\label{eq:bounds}
+R(t)\;\le\; R_0+\pi t \;\le\; \rho_T,
+\quad
+N(t)\;\le\; N_0\,e^{\beta\kappa_A\int_0^t R(s)\,ds}
+\;\le\; N_0\,e^{\beta\kappa_A\left(R_0T+\frac{\pi T^2}{2}\right)}\;=\;\nu_T .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:positivity} all state variables are positive, so from
+\eqref{eq:dR},
+\[
+\frac{dR}{dt}=\pi-\underbrace{(\kappa_J J+\kappa_A A+\kappa_S S)R}_{\ge0}\;\le\;\pi,
+\]
+and integrating on $[0,t]$ gives $R(t)\le R_0+\pi t$, whence the first bound and
+$\int_0^tR\le R_0t+\pi t^2/2$.
+
+For the second, add \eqref{eq:dJ}, \eqref{eq:dA} and \eqref{eq:dS}. The
+maturation terms $\pm\gamma\kappa_J JR$ and the ageing terms $\pm\sigma A$ cancel,
+leaving
+\begin{equation}\label{eq:Ndot}
+\frac{dN}{dt} \;=\; \beta\kappa_A A R \;-\; \mu_J J-\mu_A A-\muS(t)S
+\;\le\; \beta\kappa_A A R \;\le\; \beta\kappa_A R(t)\,N(t),
+\end{equation}
+where we used $A\le N$ and the positivity of all the loss terms. Note that the
+control appears only in the discarded loss term $-\muS S\le0$, so the resulting
+estimate is independent of $\muS$. Gronwall's inequality applied to
+\eqref{eq:Ndot}, which combined with the bound on $\int_0^t R$, gives the second
+estimate in \eqref{eq:bounds}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:wellposed}]
+Lemma~\ref{lem:local} provides a unique solution $\Xbf$ on a maximal interval
+$[0,t_{\max})$, and Lemma~\ref{lem:positivity} shows that this solution stays in $\Rpos$. Suppose $t_{\max}\le T$. By Lemma~\ref{lem:bounds}, $R$ and $N=J+A+S$ are
+bounded on $[0,t_{\max})$ by $\rho_T$ and $\nu_T$ respectively; since $J,A,S$ are
+positive, each of them is bounded by $N\le\nu_T$ as well. Hence
+$\|\Xbf(t)\|\le\rho_T+\nu_T$ for all $t\in[0,t_{\max})$, so $\Xbf$ does not blow
+up as $t\to t_{\max}^-$. By the continuation principle for Carath\'eodory
+solutions --which states that a maximally defined solution
+with $t_{\max}<\infty$ must satisfy $\|\Xbf(t)\|\to\infty$ as
+$t\to t_{\max}^-$--the solution can be extended beyond $t_{\max}$, contradicting
+maximality. Therefore $t_{\max}>T$ and the solution is defined on all of $[0,T]$.
+Statements (i) and (ii) are Lemmas~\ref{lem:positivity} and \ref{lem:bounds}, and
+the constants $\rho_T,\nu_T$ do not involve $\muS$.
+\end{proof}
+
+%\begin{remark}
+% An alternative route to global existence, which avoids Gronwall's inequality for
+% $N$, is to note that $R$ is bounded on $[0,t_{\max})$ by the first estimate of
+% \eqref{eq:bounds}, so all the entries of the matrix $\mathbf{M}(t)$ in
+% \eqref{eq:linearY} are bounded measurable functions there; and solutions of a
+% linear system with bounded coefficients cannot blow up in finite time. The
+% argument via \eqref{eq:Ndot} is preferable here because it produces the explicit,
+% control-independent constant $\nu_T$ required in Section~\ref{sec:existence}.
+% \end{remark}
+
+\subsection{Proof of Theorem~\ref{th:equilibrium}}
+\label{app:equilibrium}
+
+\begin{proof}
+Let $(R^*,J^*,A^*,S^*)\in\Rplus$ satisfy \eqref{eq:equilibria_algebraic}. First,
+there is no equilibrium with $R^*=0$: \eqref{eq:alg_R} would give $\pi=0$,
+contradicting (H1). There is likewise no equilibrium with $J^*=A^*=S^*=0$, for
+the same reason. Hence by \eqref{eq:alg_A} and \eqref{eq:alg_S}, $A^*=0$ would
+force $J^*=0$ and $S^*=0$; so $A^*>0$ and then $J^*>0$, $S^*>0$. Thus every
+equilibrium in $\Rplus$ lies in $\Rpos$.
+
+From \eqref{eq:alg_A},
+\begin{equation}\label{eq:JfromA}
+J^*=\frac{(\sigma+\mu_A)A^*}{\gamma\kappa_J R^*},
+\end{equation}
+and substituting into \eqref{eq:alg_J} and dividing by $A^*>0$ gives
+\[
+\beta\kappa_A R^* = (\sigma+\mu_A)\Bigl(1+\frac{\mu_J}{\gamma\kappa_J R^*}\Bigr),
+\]
+that is, the quadratic \eqref{eq:quadraticR}. Its constant term
+$-(\sigma+\mu_A)\mu_J/(\gamma\kappa_J)$ is strictly negative, so the two roots
+have opposite signs and there is exactly one positive root, namely
+\[
+R^*=\frac{(\sigma+\mu_A)+\sqrt{(\sigma+\mu_A)^2+4\beta\kappa_A(\sigma+\mu_A)\mu_J/(\gamma\kappa_J)}}{2\beta\kappa_A}
+=\frac{\sigma+\mu_A}{2\beta\kappa_A}\,\Omega
+\]
+with $\Omega$ as in \eqref{eq:Omega}; this is \eqref{eq:Rstar}. Substituting
+$R^*=(\sigma+\mu_A)\Omega/(2\beta\kappa_A)$ into \eqref{eq:JfromA} yields
+\eqref{eq:Jstar}, and \eqref{eq:alg_S} yields \eqref{eq:Sstar}.
+
+Finally, inserting \eqref{eq:JfromA} and $S^*=\sigma A^*/\muS$ into
+\eqref{eq:alg_R} and dividing by $R^*>0$,
+\[
+\pi = A^*\Bigl[\frac{\sigma+\mu_A}{\gamma}+\kappa_A R^*+\frac{\sigma\kappa_S R^*}{\muS}\Bigr],
+\]
+so that
+\begin{equation}\label{eq:Astar-raw}
+A^*=\frac{\pi\gamma\muS}{\muS(\sigma+\mu_A)+\gamma R^*(\kappa_A\muS+\kappa_S\sigma)} .
+\end{equation}
+Replacing $R^*$ by \eqref{eq:Rstar} and simplifying the factor
+$(\sigma+\mu_A)/(2\beta\kappa_A)$ gives \eqref{eq:Astar}. Since every step was an
+equivalence, the equilibrium exists and is unique.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{th:hydra-eq}}
+\label{app:hydra-eq}
+
+\begin{proof}
+By Remark~\ref{rem:Rstar}, $R^*$ does not depend on $\muS$. Put
+\begin{equation}\label{eq:uv}
+\theta:=\frac{\sigma+\mu_A}{\gamma\kappa_J R^*},\qquad
+u:=(\sigma+\mu_A)+\gamma\kappa_A R^*>0,\qquad
+v:=\gamma\kappa_S\sigma R^*>0,
+\end{equation}
+all three independent of $\muS$. By \eqref{eq:JfromA} we have $J^*=\theta A^*$,
+and \eqref{eq:Astar-raw} reads $A^*=\pi\gamma\muS/(u\muS+v)$. Hence, using
+$S^*=\sigma A^*/\muS$,
+\begin{equation}\label{eq:Nstar}
+N^*(\muS)=A^*\Bigl(1+\theta+\frac{\sigma}{\muS}\Bigr)
+=\frac{\pi\gamma\bigl[(1+\theta)\muS+\sigma\bigr]}{u\muS+v}.
+\end{equation}
+Differentiating the function \eqref{eq:Nstar},
+\begin{equation}\label{eq:dNstar-proof}
+\frac{dN^*}{d\muS}=\frac{\pi\gamma\bigl[(1+\theta)v-u\sigma\bigr]}{(u\muS+v)^2},
+\end{equation}
+so that $\operatorname{sign}(dN^*/d\muS)=\operatorname{sign}\bigl[(1+\theta)v-u\sigma\bigr]$,
+a quantity independent of $\muS$. This already proves the strict monotonicity of
+$N^*$ on $(0,\infty)$. 
+
+It remains to rewrite $(1+\theta)v-u\sigma$. Using \eqref{eq:uv} and dividing by
+$\sigma>0$,
+\[
+\frac{(1+\theta)v-u\sigma}{\sigma}
+=(1+\theta)\gamma\kappa_S R^*-(\sigma+\mu_A)-\gamma\kappa_A R^*
+=\gamma\kappa_S R^*+\frac{\kappa_S(\sigma+\mu_A)}{\kappa_J}-(\sigma+\mu_A)-\gamma\kappa_A R^*,
+\]
+where we used $\theta\gamma\kappa_S R^*=\kappa_S(\sigma+\mu_A)/\kappa_J$.
+Multiplying by $\kappa_J>0$ gives
+\begin{equation}\label{eq:crit-mid}
+\frac{\kappa_J\bigl[(1+\theta)v-u\sigma\bigr]}{\sigma}
+=\kappa_S\bigl(\gamma\kappa_J R^*+\sigma+\mu_A\bigr)-\kappa_J\bigl(\gamma\kappa_A R^*+\sigma+\mu_A\bigr),
+\end{equation}
+which is the second expression in \eqref{eq:dNstar}. Finally, by
+\eqref{eq:JfromA}, $\sigma+\mu_A=\gamma\kappa_J R^* J^*/A^*$, so
+\[
+\gamma\kappa_J R^*+\sigma+\mu_A=\frac{\gamma\kappa_J R^*(A^*+J^*)}{A^*},
+\qquad
+\gamma\kappa_A R^*+\sigma+\mu_A=\frac{\gamma R^*(\kappa_A A^*+\kappa_J J^*)}{A^*},
+\]
+and substituting into \eqref{eq:crit-mid} and cancelling the positive factor
+$\gamma\kappa_J R^*/A^*$ gives
+\[
+\operatorname{sign}\frac{dN^*}{d\muS}
+=\operatorname{sign}\bigl[\kappa_S(J^*+A^*)-(\kappa_J J^*+\kappa_A A^*)\bigr],
+\]
+which is \eqref{eq:dNstar}; dividing by $J^*+A^*>0$ gives
+\eqref{eq:hydra-criterion}. These results are in agreement with the ones developed in \cite{MACI2023}. The limits \eqref{eq:Nlimits} are read off
+\eqref{eq:Nstar}: as $\muS\to0^+$, $N^*\to\pi\gamma\sigma/v=\pi/(\kappa_S R^*)$,
+and as $\muS\to\infty$, $N^*\to\pi\gamma(1+\theta)/u$, which upon substituting
+\eqref{eq:uv} is the stated expression.
+\end{proof}
+
+\subsection{Stability analysis}
+\label{app:stability}
+
+Let $J_{\mathrm{eq}}=(a_{ij})_{1\le i,j\le4}$ be the Jacobian matrix of
+\eqref{eq:sistema_completo} evaluated at $E^*$:
+\begin{equation}\label{eq:jacobian}
+J_{\mathrm{eq}} = \begin{bmatrix}
+-(\kappa_J J^* + \kappa_A A^* + \kappa_S S^*) & -\kappa_J R^* & -\kappa_A R^* & -\kappa_S R^* \\
+\beta\kappa_A A^* - \gamma\kappa_J J^* & -\gamma\kappa_J R^* - \mu_J & \beta\kappa_A R^* & 0 \\
+\gamma\kappa_J J^* & \gamma\kappa_J R^* & -(\sigma + \mu_A) & 0 \\
+0 & 0 & \sigma & -\muS
+\end{bmatrix}.
+\end{equation}
+Since $E^*\in\Rpos$ and all parameters are positive, and since \eqref{eq:alg_J}
+gives $(\beta\kappa_A A^*-\gamma\kappa_J J^*)R^*=\mu_J J^*>0$ and hence
+$a_{21}>0$, the signs of the entries are completely determined:
+\begin{equation}\label{eq:signs}
+\begin{array}{llll}
+a_{11}<0, & a_{12}<0, & a_{13}<0, & a_{14}<0,\\
+a_{21}>0, & a_{22}<0, & a_{23}>0, & a_{24}=0,\\
+a_{31}>0, & a_{32}>0, & a_{33}<0, & a_{34}=0,\\
+a_{41}=0, & a_{42}=0, & a_{43}>0, & a_{44}=-\muS<0 .
+\end{array}
+\end{equation}
+
+A second identity, specific to the equilibrium, will be used repeatedly.
+
+\begin{lemma}\label{lem:identity}
+At the equilibrium $E^*$ one has
+\begin{equation}\label{eq:identity}
+a_{22}a_{33}-a_{23}a_{32} \;=\;
+(\gamma\kappa_J R^* + \mu_J)(\sigma+\mu_A) - \beta\kappa_A\gamma\kappa_J (R^*)^2 \;=\; 0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Equations \eqref{eq:alg_J} and \eqref{eq:alg_A} read, respectively,
+$\beta\kappa_A A^* R^* = J^*(\gamma\kappa_J R^*+\mu_J)$ and
+$\gamma\kappa_J J^* R^* = A^*(\sigma+\mu_A)$. Multiplying the two identities
+side by side and cancelling the (strictly positive) factor $A^*J^*R^*$ gives
+$\beta\kappa_A\gamma\kappa_J (R^*)^2=(\gamma\kappa_J R^*+\mu_J)(\sigma+\mu_A)$,
+which is \eqref{eq:identity}. Equivalently, \eqref{eq:identity} is just
+\eqref{eq:quadraticR} multiplied by $\gamma\kappa_J/ R^*$.
+\end{proof}
+
+Writing the characteristic polynomial as
+\begin{equation}\label{eq:charpoly}
+\det\bigl(J_{\mathrm{eq}} - \lambda I\bigr)
+= P_4(\lambda)= a_4\lambda^4 + a_3\lambda^3 + a_2\lambda^2 + a_1\lambda + a_0 ,
+\end{equation}
+a direct computation (Appendix~\ref{app:stability}) gives $a_4=1$ together with
+the expressions \eqref{eq:coefs}. We use the Routh--Hurwitz criterion in the
+following standard form (see e.g.\ Ref.~\refcite{Perko2001}): \emph{all roots of
+\eqref{eq:charpoly} have negative real part if and only if}
+\begin{equation}\label{eq:RH}
+a_3>0, \qquad \Delta_2 := a_3a_2-a_4a_1>0, \qquad
+\Delta_3 := a_3a_2a_1-a_4a_1^2-a_3^2a_0>0, \qquad a_0>0 .
+\end{equation}
+
+\begin{remark}\label{rem:RH}
+It is convenient to record the two algebraic identities
+\begin{equation}\label{eq:RHidentities}
+\Delta_3 \;=\; a_1\Delta_2 - a_3^2a_0
+\qquad\text{and}\qquad
+\Delta_3 \;=\; a_3\,\widetilde\Delta - a_4 a_1^2,
+\qquad \widetilde\Delta:=a_2a_1-a_3a_0 .
+\end{equation}
+Once $a_0,a_1,a_2,a_3,a_4>0$ have been established, the first identity shows that
+$\Delta_3>0$ \emph{implies} $\Delta_2>0$, since
+$a_1\Delta_2=\Delta_3+a_3^2a_0>0$ and $a_1>0$. Hence the whole of
+\eqref{eq:RH} reduces to the positivity of the coefficients together with the
+single inequality $\Delta_3>0$, which is the one we analyse below.
+\end{remark}
+Expanding the determinant \eqref{eq:charpoly} with the structural zeros
+$a_{24}=a_{34}=a_{41}=a_{42}=0$ of \eqref{eq:signs} gives $a_4=1$ together with
+\begin{subequations}\label{eq:coefs}
+\begin{align}
+a_3 &= -(a_{11} + a_{22} + a_{33} + a_{44}), \\
+a_2 &= a_{44}(a_{11} + a_{22} + a_{33}) + a_{11}a_{22} + a_{11}a_{33}
+       + a_{22}a_{33} - a_{12}a_{21} - a_{13}a_{31} - a_{23}a_{32}, \\
+a_1 &= -a_{44}(a_{11}a_{22} + a_{11}a_{33} + a_{22}a_{33} - a_{12}a_{21}
+       - a_{13}a_{31} - a_{23}a_{32}) \notag\\
+    &\quad - a_{11}a_{22}a_{33} + a_{11}a_{23}a_{32} + a_{12}a_{21}a_{33}
+       - a_{12}a_{23}a_{31} - a_{13}a_{21}a_{32} \notag\\
+    &\quad + a_{13}a_{22}a_{31} - a_{14}a_{31}a_{43}, \\
+a_0 &= a_{44}(a_{11}a_{22}a_{33} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}
+       + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31}) \notag\\
+    &\quad - a_{14}a_{43}a_{21}a_{32} + a_{14}a_{43}a_{22}a_{31}.
+\end{align}
+\end{subequations}
+
+\begin{proof}[Proof of Theorem~\ref{th:stability}\,(i)]
+Clearly $a_4=1>0$, and $a_3>0$ because it is minus the sum of the four strictly
+negative diagonal entries, by \eqref{eq:signs}.
+
+For $a_2$ we use Lemma~\ref{lem:identity}: since $a_{22}a_{33}-a_{23}a_{32}=0$,
+the last three terms of $a_2$ reduce to $-a_{12}a_{21}-a_{13}a_{31}$ and
+\begin{equation}\label{eq:a2red}
+a_2 \;=\; \underbrace{a_{44}(a_{11}+a_{22}+a_{33})}_{>0}
+ \;+\;\underbrace{a_{11}a_{22}}_{>0}\;+\;\underbrace{a_{11}a_{33}}_{>0}
+ \;-\;\underbrace{a_{12}a_{21}}_{<0}\;-\;\underbrace{a_{13}a_{31}}_{<0}\;>\;0 ,
+\end{equation}
+all signs following from \eqref{eq:signs}. (Note that the naive term-by-term
+inspection of $a_2$ fails, since $-a_{23}a_{32}<0$; Lemma~\ref{lem:identity} is
+what makes the argument work.)
+
+For $a_1$ we regroup \eqref{eq:coefs} as
+\begin{align*}
+a_1 &= -(a_{11} + a_{44})\underbrace{(a_{22}a_{33} - a_{23}a_{32})}_{=0}
+       - a_{44}a_{11}a_{22} - a_{44}a_{11}a_{33}
+       + a_{44}a_{12}a_{21} + a_{44}a_{13}a_{31} \\
+    &\quad + a_{12}a_{21}a_{33} - a_{12}a_{23}a_{31}
+       - a_{13}a_{21}a_{32} + a_{13}a_{22}a_{31} - a_{14}a_{31}a_{43},
+\end{align*}
+and every one of the nine remaining terms is strictly positive by
+\eqref{eq:signs}; hence $a_1>0$. Similarly,
+\begin{align*}
+a_0 &= \underbrace{a_{44}a_{11}(a_{22}a_{33} - a_{23}a_{32})}_{=0}
+       - a_{44}a_{12}a_{21}a_{33} + a_{44}a_{12}a_{23}a_{31} \\
+    &\quad + a_{44}a_{13}a_{21}a_{32} - a_{44}a_{13}a_{22}a_{31}
+       - a_{14}a_{43}a_{21}a_{32} + a_{14}a_{43}a_{22}a_{31},
+\end{align*}
+and the six remaining terms are strictly positive, so $a_0>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:stability}\,(ii)]
+Fix $\delta\in(0,\mumin]$ and restrict attention to $\muS\ge\delta$. The
+parameter $\muS$ enters the Jacobian \eqref{eq:jacobian} explicitly only through
+the entry $a_{44}=-\muS$; the remaining entries depend on $\muS$ only through the
+equilibrium $E^*(\muS)$. We regard $\Delta_3$ as a polynomial in the variable
+$\muS=-a_{44}$, with coefficients that are polynomial expressions in
+$a_{11},a_{12},a_{13},a_{14},a_{21},a_{22},a_{23},a_{31},a_{32},a_{33},a_{43}$:
+\begin{equation}\label{eq:Delta3poly}
+\Delta_3(\muS)=c_3\,\muS^3+c_2\,\muS^2+c_1\,\muS+c_0 .
+\end{equation}
+
+\emph{Step 1: the coefficients $c_2,c_1,c_0$ are bounded.} By
+Theorem~\ref{th:equilibrium}, $R^*$ is constant in $\muS$;
+$A^*(\muS)=\pi\gamma\muS/(u\muS+v)$ is increasing and bounded above by
+$\pi\gamma/u$; $J^*=\theta A^*$ is likewise bounded; and
+$S^*=\sigma A^*/\muS=\pi\gamma\sigma/(u\muS+v)$ is bounded above by
+$\pi\gamma\sigma/v$. Hence all the listed entries $a_{ij}$ are bounded functions
+of $\muS$ on $[\delta,\infty)$, and so are the polynomial expressions
+$c_2,c_1,c_0$: there is $C>0$ with $|c_k(\muS)|\le C$ for $k=0,1,2$ and all
+$\muS\ge\delta$.
+
+\emph{Step 2: the leading coefficient is bounded below by a positive constant.} A
+direct expansion of $\Delta_3$ in powers of $\muS$, followed by the elimination of
+the terms proportional to $a_{22}a_{33}-a_{23}a_{32}$ by means of
+Lemma~\ref{lem:identity}, yields
+\begin{align}\label{eq:c3}
+c_3 &= - a_{11}^2 a_{22} - a_{11}^2 a_{33} - a_{11} a_{22}^2 - a_{11} a_{33}^2
+       - 2a_{11} a_{22} a_{33} \notag\\
+    &\quad + a_{11} a_{12} a_{21} + a_{12} a_{21} a_{22} + a_{11} a_{13} a_{31}
+       + a_{13} a_{31} a_{33} + a_{12} a_{23} a_{31} + a_{13} a_{21} a_{32}.
+\end{align}
+(More precisely, the raw expansion contains in addition the term
+$-(a_{22}+a_{33})(a_{22}a_{33}-a_{23}a_{32})$, which vanishes identically at the
+equilibrium by Lemma~\ref{lem:identity}; \eqref{eq:c3} is the resulting reduced
+expression.)
+
+We show that each of the eleven terms of \eqref{eq:c3} can be grouped into
+strictly positive blocks. First, the four pure terms are positive by
+\eqref{eq:signs}:
+\[
+-a_{11}^2a_{22}>0,\quad -a_{11}^2a_{33}>0,\quad -a_{11}a_{22}^2>0,\quad -a_{11}a_{33}^2>0 .
+\]
+Second, the linear cross-terms group as
+\begin{align*}
+a_{11} a_{12} a_{21} + a_{12} a_{21} a_{22} &= \underbrace{a_{12}a_{21}}_{<0}\underbrace{(a_{11} + a_{22})}_{<0} > 0, \\
+a_{11} a_{13} a_{31} + a_{13} a_{31} a_{33} &= \underbrace{a_{13}a_{31}}_{<0}\underbrace{(a_{11} + a_{33})}_{<0} > 0 .
+\end{align*}
+Third, we use Lemma~\ref{lem:identity} once more to split
+$-2a_{11}a_{22}a_{33}=-a_{11}a_{23}a_{32}-a_{11}a_{23}a_{32}$ and pair each half
+with one of the two remaining terms. Substituting the entries of
+\eqref{eq:jacobian},
+\begin{align*}
+-a_{11}a_{23}a_{32} + a_{12}a_{23}a_{31}
+&= a_{23}\bigl(-a_{11}a_{32} + a_{12}a_{31}\bigr)
+ = a_{23} \bigl[ -a_{11}(\gamma \kappa_J R^*) + (-\kappa_J R^*)(\gamma \kappa_J J^*) \bigr] \\
+&= a_{23}\,\gamma \kappa_J R^* \bigl(-a_{11} - \kappa_J J^*\bigr)
+ = \underbrace{a_{23}}_{>0}\,\gamma \kappa_J R^* \underbrace{(\kappa_A A^* + \kappa_S S^*)}_{>0} \;>\; 0,
+\end{align*}
+and
+\begin{align*}
+-a_{11}a_{23}a_{32} + a_{13}a_{21}a_{32}
+&= a_{32}\bigl(-a_{11}a_{23} + a_{13}a_{21}\bigr)
+ = a_{32} \bigl[ -a_{11}(\beta \kappa_A R^*) + (-\kappa_A R^*)a_{21} \bigr] \\
+&= a_{32}\,\kappa_A R^* \bigl(-\beta a_{11} - a_{21}\bigr) \\
+&= a_{32}\,\kappa_A R^* \bigl[ \beta(\kappa_J J^* + \kappa_A A^* + \kappa_S S^*)
+   - (\beta\kappa_A A^* - \gamma\kappa_J J^*) \bigr]\\
+&= \underbrace{a_{32}}_{>0}\,\kappa_A R^* \underbrace{\bigl(\beta\kappa_J J^* + \beta\kappa_S S^* + \gamma\kappa_J J^*\bigr)}_{>0} \;>\; 0 .
+\end{align*}
+Thus $c_3(\muS)>0$ for every $\muS>0$. To obtain a \emph{uniform} lower bound,
+observe that on $[\delta,\infty)$ we have
+$A^*(\muS)\ge A^*(\delta)>0$ and $J^*(\muS)\ge J^*(\delta)>0$ by the monotonicity
+established in Step~1, so that
+\[
+a_{11}(\muS)=-\bigl(\kappa_J J^*(\muS)+\kappa_A A^*(\muS)+\kappa_S S^*(\muS)\bigr)
+\;\le\; -\bigl(\kappa_J J^*(\delta)+\kappa_A A^*(\delta)\bigr) \;=:\; M_1<0 .
+\]
+Since $a_{22}\le-\mu_J<0$ and $a_{33}=-(\sigma+\mu_A)<0$ are constants, the first
+four terms of \eqref{eq:c3} alone are bounded below by
+$M_2:=M_1^2\bigl(\mu_J+\sigma+\mu_A\bigr)>0$, while the remaining grouped blocks
+are positive. Hence $c_3(\muS)\ge M_2>0$ for all $\muS\ge\delta$.
+
+\emph{Step 3: conclusion.} Combining Steps 1 and 2, for $\muS\ge\delta$,
+\[
+\Delta_3(\muS)\;\ge\; M_2\,\muS^3 - C\bigl(\muS^2+\muS+1\bigr)
+\;\xrightarrow[\ \muS\to\infty\ ]{}\; +\infty .
+\]
+Therefore $\Delta_3(\muS)>0$ for all sufficiently large $\muS$, and we may take
+$\muS^{*}$ to be the largest real root of $\Delta_3$ in $[\delta,\infty)$ (and
+$\muS^{*}:=0$ if $\Delta_3$ has no root there). By part (i) of the theorem,
+$a_0,a_1,a_2,a_3,a_4>0$, and by Remark~\ref{rem:RH}, $\Delta_3>0$ then implies
+$\Delta_2>0$ as well; hence the full Routh--Hurwitz test \eqref{eq:RH} is passed
+for $\muS>\muS^{*}$, all eigenvalues of $J_{\mathrm{eq}}$ have negative real part,
+and $E^*$ is locally asymptotically stable.
+\end{proof}
+
+%==============
+\section{Existence and uniqueness of the optimal control}
+\label{app:existencia_control}
+%======================
+
+The first thing to observe is that the state equation is \emph{affine in the
+control}: with $u=\muS$,
+\begin{equation}\label{eq:affine}
+\Fbf(x,u)= g_0(x)+g_1(x)\,u,\quad
+g_0(x)=\begin{pmatrix}
+\pi - (\kappa_J J + \kappa_A A + \kappa_S S)R\\
+(\beta \kappa_A A - \gamma \kappa_J J)R - \mu_J J\\
+\gamma \kappa_J J R - (\sigma + \mu_A)A\\
+\sigma A
+\end{pmatrix},
+\quad
+g_1(x)=\begin{pmatrix}0\\0\\0\\-S\end{pmatrix}.
+\end{equation}
+In the terminology of Ref.~\refcite{Clarke2013} (Definition~23.8) the control
+system is \emph{finitely generated}; this is the structural hypothesis under
+which the existence theorem for problems with a running cost is available, and it
+is also the reason why the optimal control will turn out to be bang--bang.
+
+\begin{theorem}[Existence of an optimal control]
+\label{th:existence}
+Assume \textup{(H1)--(H3)} and let $T>0$, $a,b\ge0$. Then problem
+\eqref{eq:obj-funct}--\eqref{eq:control_restriction} admits at least one
+solution: there exist $\muS^*\in\mathcal{U}$ and a corresponding state trajectory
+$x^*=\Xbf[\muS^*]$ such that
+$\mathcal{N}[\muS^*]\ge\mathcal{N}[\muS]$ for every $\muS\in\mathcal{U}$.
+\end{theorem}
+
+\begin{proof}
+The existence of an optimal control follows from Theorem~23.11 of
+Ref.~\refcite{Clarke2013}, applied to the minimization of
+$\mathcal{J}[\muS]=-\mathcal{N}[\muS]$ written in the form \eqref{eq:minform}
+on the interval $[0,T]$, with control set $U(t)\equiv[\mumin,\mumax]$,
+endpoint set $E=\{x_0\}\times\mathbb{R}^4$ and state constraint
+$Q=[0,T]\times K$, where $K$ is the compact set \eqref{eq:compactK} provided
+by Theorem~\ref{th:wellposed}. By \eqref{eq:affine} the control system is
+finitely generated, so it suffices to check hypotheses (a)--(f) of that
+theorem.
+
+The vector fields $g_0$ and $g_1$ in \eqref{eq:affine} are autonomous
+polynomial maps. Since $g_0$ is quadratic, it does not have linear growth on
+the whole of $\mathbb{R}^4$, and this is precisely why the state constraint
+$Q$ is introduced. On $Q$, however, $g_0$ and $g_1$ are continuous functions
+on a compact set. Hence they are bounded by some constant $M$, and in
+particular $|g_j(x)|\le M(1+|x|)$ for $j=0,1$, which is (a). The control set
+$[\mumin,\mumax]$ is a nonempty compact interval, so it is closed and convex,
+and (b) holds. Moreover every $\muS\in\mathcal{U}$ satisfies
+$|\muS(t)|\le\mumax$, so alternative (f)(i) holds with the constant function
+$k\equiv\mumax$, which belongs to $L^r(0,T)$ for every $r>1$. The sets $E$
+and $Q$ are closed, and the endpoint cost $\ell$ in \eqref{eq:minform} is
+linear, hence continuous and in particular lower semicontinuous; this gives
+(c). The running cost $\Lambda(t,x,u)=-a(J+A+S)$ is continuous and does not
+depend on $u$, so it is trivially convex with respect to the control. It is
+also bounded below on $Q$: by the uniform bound \eqref{eq:apriori} one has
+$J+A+S\le\nu_T$ on $K$, whence $\Lambda\ge -a\,\nu_T$. This proves (d).
+Condition (e) is immediate, since the initial state is prescribed: the
+projection of $E$ onto its first factor is the singleton $\{x_0\}$, which is
+trivially bounded. Finally, by Theorem~\ref{th:wellposed} the constant control
+$\muS\equiv\mumin$ (indeed any $\muS\in\mathcal{U}$) generates a trajectory of
+\eqref{eq:sistema_completo} that remains in $K$, and therefore defines an
+admissible process with finite cost. All the hypotheses of Theorem~23.11 of
+Ref.~\refcite{Clarke2013} being satisfied, the problem with state constraint
+$Q$ admits a solution $(x^*,\muS^*)$.
+
+It remains to remove the constraint $Q$, which was introduced only to obtain
+(a). By Theorem~\ref{th:wellposed}, every $\muS\in\mathcal{U}$ generates a
+trajectory satisfying $(t,x(t))\in Q$ for all $t\in[0,T]$. Hence the
+constrained and the unconstrained problems have exactly the same admissible
+processes and the same costs. It follows that $(x^*,\muS^*)$ also solves
+\eqref{eq:obj-funct}--\eqref{eq:control_restriction}, as described in the
+Remark following Theorem~23.11 of Ref.~\refcite{Clarke2013}.
+\end{proof}
+
+% \begin{remark}\label{rem:whyQ}
+% We stress the logical role of Theorem~\ref{th:wellposed} here. It is not enough to
+% know that each individual trajectory is bounded; what hypothesis (a) requires is a
+% set $Q$, fixed in advance, that contains \emph{all} admissible trajectories, so
+% that the quadratic vector field can be majorized uniformly on it. The bounds
+% \eqref{eq:apriori} are uniform in $\muS$ precisely because the control enters only
+% through a loss term, as explained in Remark~\ref{rem:uniform}.
+% \end{remark}
+
+% We now address uniqueness. It is important to distinguish three statements that
+% are easily conflated.
+
+% \begin{theorem}[What is, and what is not, unique]
+% \label{th:uniqueness}
+% Assume \textup{(H1)--(H3)}.
+% \begin{romanlist}[(iii)]
+% \item \emph{(Uniqueness of the state.)} The control-to-state map
+%   $\mathcal{U}\ni\muS\mapsto\Xbf[\muS]\in C([0,T];\Rpos)$ is single-valued and
+%   well defined; two controls that agree almost everywhere generate the same
+%   trajectory. In particular the functional $\mathcal{N}$ in \eqref{eq:obj-funct}
+%   is well defined on $\mathcal{U}$.
+% \item \emph{(Uniqueness of the optimal value.)} The optimal value
+%   $\max_{\mathcal{U}}\mathcal{N}$ is attained, by Theorem~\ref{th:existence}, and
+%   is of course unique.
+% \item \emph{(Uniqueness of the optimal control.)} Let $(x^*,\muS^*)$ be an
+%   optimal process and let $\phi$ be its switching function \eqref{eq:switching}.
+%   Then $\muS^*$ is determined almost everywhere on
+%   $\{t\in[0,T]:\phi(t)\ne0\}$ by \eqref{eq:control_optimo}. Consequently, if the
+%   extremal of the maximum principle is unique and its switching function vanishes
+%   only on a set of measure zero (no singular arc), then the optimal control is
+%   unique as an element of $L^\infty(0,T)$, i.e.\ up to modification on a null set.
+% \end{romanlist}
+% \end{theorem}
+
+% \begin{proof}
+% (i) is Theorem~\ref{th:wellposed} together with the observation that the
+% right-hand side of \eqref{eq:IVP} is unchanged, for a.e.\ $t$, when $\muS$ is
+% modified on a null set, so the integral equation of
+% Remark~\ref{rem:caratheodory} is unchanged. (ii) is immediate. (iii) is the
+% content of Theorem~\ref{th:pmp} and of the case analysis preceding
+% \eqref{eq:control_optimo}: two optimal controls sharing the same costate must
+% agree a.e.\ wherever $\phi\neq0$, and $\{\phi=0\}$ is null by assumption.
+% \end{proof}
+
+% \begin{remark}[On global uniqueness]\label{rem:nonuniqueness}
+% Theorem~23.11 of Ref.~\refcite{Clarke2013} is an \emph{existence} theorem; it
+% does not assert uniqueness, and uniqueness cannot be deduced from it. Indeed the
+% present problem is not convex: the dynamics \eqref{eq:sistema_completo} contain
+% the bilinear terms $\kappa_i X_i R$ and $\beta\kappa_A A R$, so the reachable set
+% need not be convex and the standard convexity argument---which does give
+% uniqueness for, say, the linear-quadratic regulator (cf.\ \S22.2 of
+% Ref.~\refcite{Clarke2013})---is unavailable. What \emph{can} be asserted
+% unconditionally is Theorem~\ref{th:uniqueness}(i)--(ii) together with the
+% bang--bang structure of Section~\ref{sec:pmp}; uniqueness of the optimal control
+% itself is a conditional statement, requiring the absence of singular arcs and
+% uniqueness of the solution of the two-point boundary value problem
+% \eqref{eq:sistema_completo}, \eqref{eq:sistema_coestado},
+% \eqref{eq:transversality}. In all the numerical experiments reported in
+% Section~\ref{sec:numerics} a single extremal was found, with a switching function
+% having isolated zeros, so that the optimal control is unique in the sense of
+% Theorem~\ref{th:uniqueness}(iii).
+% \end{remark}
+
+
+\section{Simulation parameters}
+\label{app:parametros}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{clc}
+\hline
+\textbf{Parameter/Variable} & \textbf{Description} & \textbf{Value} \\
+\hline
+$\pi$ & & $10$ \\
+$\kappa_J$ & & $1$ \\
+$\kappa_A$ & & $2.5$ \\
+$\kappa_S$ & & $2$ \\
+$\beta$ & & $1$ \\
+$\gamma$ & & $1$ \\
+$\mu_J$ & Juvenile mortality & $1$ \\
+$\mu_A$ & Adult mortality & $0.5$ \\
+$\sigma$ & & $1$ \\
+$T$ & Time horizon & $8$ \\
+$a$ & Weight of the integral term & $1$ \\
+$b$ & Weight of the terminal term & $1$ \\
+$\mu_{\min}$ & Lower bound of senior mortality & $1$ \\
+$\mu_{\max}$ & Upper bound of senior mortality & $3.6$ \\
+\hline
+$R^*$ & Resource equilibrium & $1.1307$ \\
+$J^*(\mu_{\min})$ & Juvenile equilibrium at $\mu_{\min}$ & $2.0138$ \\
+$A^*(\mu_{\min})$ & Adult equilibrium at $\mu_{\min}$ & $1.5179$ \\
+$S^*(\mu_{\min})$ & Senior equilibrium at $\mu_{\min}$ & $1.5179$ \\
+$J^*(\mu_{\max})$ & Juvenile equilibrium at $\mu_{\max}$ & $2.6775$ \\
+$A^*(\mu_{\max})$ & Adult equilibrium at $\mu_{\max}$ & $2.0182$ \\
+$S^*(\mu_{\max})$ & Senior equilibrium at $\mu_{\max}$ & $0.5606$ \\
+\hline
+Thm 4.2 Criterion & $\frac{\kappa_J J^* + \kappa_A A^*}{J^* + A^*}$ & $1.645 < \kappa_S$ \\
+\hline
+\end{tabular}
+\caption{Set of parameters, equilibrium variables at $\mu_{\min}$ and $\mu_{\max}$, and Theorem 4.2 criterion used in the numerical simulations.}
+\label{tab:parametros_simulacion}
+\end{table}
+
+\end{document}
