@@ -1,0 +1,673 @@
+%=====================================================================
+%  Optimal control exploits the Hydra effect in stage-structured populations
+%  Draft for npj Systems Biology and Applications.
+%  Supplementary Information: supplementary.tex.  Figures: figures/.  Code: code/.
+%
+%  Comments marked TODO / CHECK are decisions or verifications left to the authors.
+%  TODO: confirm current npj SBA limits (abstract length, main-text words, display
+%        items, references) and move to the Springer Nature LaTeX template (sn-jnl)
+%        if the journal requires it at submission.
+%=====================================================================
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[superscript,biblabel]{cite}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{lineno}
+\usepackage{setspace}
+\onehalfspacing
+\linenumbers
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\muS}{\mu_S}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\mumax}{\mu_{\max}}
+
+\title{Optimal control exploits the Hydra effect in stage-structured populations}
+
+\author{Rodrigo Joaqu\'in Moreno$^{1}$, Maxwell Julian$^{2}$, Alejandra C. Ventura$^{2}$\\
+and Constanza S\'anchez de la Vega$^{3,*}$\\[6pt]
+\small $^1$Facultad de Ciencias Empresariales, Universidad Austral, Buenos Aires, Argentina.\\
+\small $^2$Instituto de Fisiolog\'ia, Biolog\'ia Molecular y Celular and Departamento de F\'isica,\\
+\small Universidad de Buenos Aires, Buenos Aires, Argentina.\\
+\small $^3$Instituto de C\'alculo, Universidad de Buenos Aires, Buenos Aires, Argentina.\\
+\small $^*$Corresponding author. Email: \texttt{TODO}}
+% TODO: corresponding-author email; check affiliations (CONICET?) and ORCID iDs.
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Raising mortality can increase population size, a counterintuitive response known as the
+Hydra effect. Theory has mostly treated mortality as a constant perturbation, so it is unclear
+whether time-varying mortality schedules could do better. We address this question in a
+stage-structured consumer--resource model in which the mortality of post-reproductive
+individuals is a time-dependent control chosen to maximize the total population over a finite
+horizon. We derive a closed-form criterion for the Hydra effect at equilibrium:
+post-reproductive individuals must consume the shared resource faster than the
+composition-weighted average of juveniles and adults. We prove that optimal schedules exist,
+that they are bang--bang without singular arcs whenever the time-integrated population is
+rewarded, and that they always end with a period of minimal mortality. When the criterion holds
+clearly, optimal schedules keep mortality at its maximum for most of the horizon; their
+advantage over constant maximal mortality comes from the final low-mortality period and vanishes,
+relative to the horizon, as the horizon grows. Near the threshold of the criterion, in contrast,
+pulsed schedules that alternate maximal and minimal mortality outperform every constant
+schedule in the long run.
+% TODO: check the npj SBA abstract limit (this version has about 190 words).
+\end{abstract}
+
+%=====================================================================
+\section*{Introduction}
+%=====================================================================
+
+Increased mortality is expected to reduce population size, yet models and data across a wide
+range of species show that it can do the opposite\cite{Abrams2009,Schroder2014,deRoos2020}.
+The phenomenon whereby a population grows in response to an increase in its mortality rate has
+been termed the \emph{Hydra effect}\cite{Abrams2009}, after the mythological monster that
+regrows two heads for each one lost. Its mechanisms are diverse, but a recurring ingredient is
+population structure: when individuals differ in age, stage or size, removing some of them can
+relax competition on the others and increase the reproductive output of the whole
+population\cite{deRoos2020,deRoos2021,Abrams2002}.
+
+Positive population-level effects of mortality are not a curiosity. Harvesting can stabilize
+population fluctuations and buffer the impact of extreme climatic events\cite{Peeters2022},
+reduced individual life expectancy has been proposed as an adaptation to changing
+environments\cite{Martins2011}, and increased late-life mortality in a stage-structured model
+of mammalian populations releases intra-stage competition and benefits the population as a
+whole\cite{Sierra2025}. In cell biology, selective elimination of senescent cells, which no
+longer divide but keep consuming resources and signalling to their neighbours, improves tissue
+function and lifespan in mice\cite{Baker2011,Xu2018}; senolytic treatments are typically
+administered intermittently\cite{Kirkland2020}.
+% CHECK: senolytic references (Baker2011, Xu2018, Kirkland2020) and whether the authors want this
+%        cellular framing, the ecological one (harvesting/culling of post-reproductive individuals),
+%        or both. The model and results below are framed generically ("post-reproductive stage").
+
+These examples share a feature that the classical definition of the Hydra effect leaves out:
+the removal of individuals is an intervention that can be \emph{scheduled}. The Hydra effect is
+defined through constant mortality rates\cite{Abrams2009,Abrams2002}, which are the simplest
+among infinitely many possible mortality profiles. If a constant increase in mortality can
+increase population size, can a time-varying schedule do better, and what does the best schedule
+look like? Optimal control theory is the natural framework for this question. It has been used
+to explain the development of intestinal crypts\cite{Itzkovitz2012}, the life cycle of
+\textit{Chlamydia trachomatis}\cite{Wan2017}, the suppression of invasive
+species\cite{Lambert2023} and the design of epidemic interventions\cite{Balderrama2022}; when
+the control enters the dynamics linearly, optimal strategies are typically of bang--bang
+type, switching abruptly between extreme values.
+
+Here we study a stage-structured consumer--resource model with juveniles, reproducing adults and
+post-reproductive seniors that share a limiting resource (Fig.~\ref{fig:model}), and treat the
+senior mortality rate $\muS(t)$ as a control. We first show that the Hydra effect at equilibrium
+is governed by a single explicit inequality that does not depend on $\muS$. We then prove that
+optimal mortality schedules exist and characterize them: they are bang--bang, have no singular
+arcs when the time-integrated population is rewarded, and always end with a period at minimal
+mortality. Finally, we compute optimal schedules and quantify how much they gain. When the
+Hydra criterion holds clearly, the optimal schedule keeps mortality at its maximum for most of
+the horizon, so the static Hydra effect is also the dynamic optimum. The only systematic
+departures are short arcs at the beginning (for initial states far from equilibrium) and at the
+end of the horizon; the final arc accounts for most of the advantage over constant maximal
+mortality, and this advantage does not grow with the length of the horizon. Near the threshold
+of the criterion the picture changes: there, the transient responses to raising and lowering
+mortality dominate, and pulsed schedules outperform every constant schedule indefinitely.
+
+%=====================================================================
+\section*{Results}
+%=====================================================================
+
+\subsection*{A consumer--resource model with controllable senior mortality}
+
+We consider the stage-structured consumer--resource model\cite{Sierra2025}
+\begin{subequations}\label{eq:model}
+\begin{align}
+\dot R &= \pi - (\kappa_J J + \kappa_A A + \kappa_S S)R, \label{eq:dR}\\
+\dot J &= (\beta\kappa_A A - \gamma\kappa_J J)R - \mu_J J, \label{eq:dJ}\\
+\dot A &= \gamma\kappa_J J R - (\sigma+\mu_A)A, \label{eq:dA}\\
+\dot S &= \sigma A - \muS(t)\, S, \label{eq:dS}
+\end{align}
+\end{subequations}
+where $R$ is the resource, supplied at a constant rate $\pi$ (semi-chemostat), and $J$, $A$ and
+$S$ are the densities of juveniles, adults and seniors, which consume the resource at
+stage-specific rates $\kappa_J$, $\kappa_A$, $\kappa_S$ (Fig.~\ref{fig:model}). Adults convert
+consumed resource into juveniles with efficiency $\beta$; juveniles mature into adults at a
+resource-dependent rate with efficiency $\gamma$; adults become seniors at rate $\sigma$; and
+each stage dies at its own rate. Seniors do not reproduce but keep drawing on the shared
+resource. We measure population performance by the total consumer population
+$N=J+A+S$ and assume that all parameters and initial densities are positive and that the senior
+mortality takes values in an interval $[\mumin,\mumax]$ with $\mumin>0$ (Methods).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig1_schematic.png}
+\caption{\textbf{Stage-structured consumer--resource model.} Juveniles ($J$), reproducing adults
+($A$) and post-reproductive seniors ($S$) consume a resource $R$ supplied at rate $\pi$, with
+stage-specific consumption rates $\kappa_J$, $\kappa_A$, $\kappa_S$. Adults produce juveniles
+(rate $\beta R\kappa_A$ per adult), juveniles mature into adults (rate $\gamma R\kappa_J$ per
+juvenile) and adults become seniors (rate $\sigma$). Each stage dies at its own rate; the
+senior mortality $\muS$ (circled) is the control variable.}
+\label{fig:model}
+\end{figure}
+
+Because an optimal schedule may switch abruptly, the control must be allowed to be any
+measurable function with values in $[\mumin,\mumax]$. We prove that for every such schedule the
+model has a unique solution that stays positive and bounded on any finite horizon, with a
+bound that does not depend on the schedule (Proposition~\ref{prop:wellposed} in Methods,
+Supplementary Note~1). All schedules compared below are therefore biologically admissible, and
+the uniform bound is what makes it possible to prove that an optimal schedule exists.
+
+\subsection*{An explicit criterion for the Hydra effect at equilibrium}
+
+For a constant senior mortality $\muS>0$ the model has exactly one positive equilibrium
+$E^*=(R^*,J^*,A^*,S^*)$, given in closed form in Methods. Its key property is that the
+equilibrium resource,
+\begin{equation}\label{eq:Rstar}
+R^* = \frac{\sigma+\mu_A}{2\beta\kappa_A}
+\left(1+\sqrt{1+\frac{4\beta\kappa_A\mu_J}{\gamma\kappa_J(\sigma+\mu_A)}}\right),
+\end{equation}
+depends neither on $\muS$ nor on $\kappa_S$: it is fixed by the juvenile--adult reproduction
+loop alone. Consequently the composition $J^*/A^*=(\sigma+\mu_A)/(\gamma\kappa_J R^*)$ of the
+pre-senior population does not depend on $\muS$ either, and only its overall size and the
+number of seniors respond to senior mortality. This leads to an explicit criterion
+(Proposition~\ref{prop:hydra} in Methods, Supplementary Note~2): the equilibrium population
+$N^*(\muS)$ is strictly monotone in $\muS$, and it increases with $\muS$, for every value of
+$\muS$, if and only if
+\begin{equation}\label{eq:criterion}
+\kappa_S \;>\; \kappa_S^{c} := \frac{\kappa_J J^* + \kappa_A A^*}{J^*+A^*}.
+\end{equation}
+The right-hand side is the mean per-capita consumption of the pre-senior population, weighted
+by its $\muS$-independent composition. Removing a senior frees resource at rate $\kappa_S$ and
+costs one individual; the freed resource is used by juveniles and adults at their average rate.
+The Hydra effect occurs exactly when a senior is worth more to the population as freed resource
+than alive. In particular, $\kappa_S\ge\max\{\kappa_J,\kappa_A\}$ guarantees the Hydra effect
+and $\kappa_S\le\min\{\kappa_J,\kappa_A\}$ rules it out; between these bounds the outcome is
+decided by the stage composition (Fig.~\ref{fig:equilibrium}b).
+
+For the parameters of Table~\ref{tab:params}, $\kappa_S^{c}=1.645<\kappa_S=2$, and the equilibrium
+population rises from $N^*(\mumin)=5.050$ to $N^*(\mumax)=5.256$, a 4.1\% increase
+(Fig.~\ref{fig:equilibrium}a). The equilibrium is locally asymptotically stable for every
+$\muS>0$ in this case; in general, it is stable for all sufficiently large $\muS$
+(Supplementary Note~3). The step responses in Fig.~\ref{fig:equilibrium}c,d show the mechanism
+in time: raising $\muS$ depletes seniors quickly, after which juveniles and adults grow slowly
+to a higher total; lowering $\muS$ produces the reverse, preceded by a brief overshoot of the
+total population, because seniors accumulate faster than the pre-senior stages decline. This
+overshoot reappears below as the final arc of every optimal schedule.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2.pdf}
+\caption{\textbf{The Hydra effect at equilibrium.}
+\textbf{a}, Equilibrium population $N^*$ as a function of a constant senior mortality $\muS$
+for four values of the senior consumption rate $\kappa_S$ (other parameters as in
+Table~\ref{tab:params}; thick line: $\kappa_S=2$). $N^*$ increases with $\muS$ when
+$\kappa_S>\kappa_S^{c}=1.645$, is constant at $\kappa_S=\kappa_S^{c}$ (dashed) and decreases
+otherwise. The shaded band is the admissible range $[\mumin,\mumax]$.
+\textbf{b}, Region of the $(\kappa_A,\kappa_S)$ plane where the criterion \eqref{eq:criterion}
+holds (shaded). Dotted lines: the sufficient bounds $\kappa_S=\max\{\kappa_J,\kappa_A\}$ and
+$\kappa_S=\min\{\kappa_J,\kappa_A\}$. The circle marks the parameters of Table~\ref{tab:params};
+the vertical segment is the range explored in Fig.~\ref{fig:pulses}.
+\textbf{c}, Response to a step increase of $\muS$ from $\mumin$ to $\mumax$ at $t=0$, starting
+from $E^*(\mumin)$. Top strip: $\muS(t)$; bottom: stacked densities of juveniles, adults and
+seniors (the upper edge is $N$). The dashed line marks the initial $N$.
+\textbf{d}, Response to a step decrease from $\mumax$ to $\mumin$, starting from $E^*(\mumax)$:
+the total population overshoots briefly before settling at a lower level.}
+\label{fig:equilibrium}
+\end{figure}
+
+\subsection*{Optimal mortality schedules are bang--bang and end at minimal mortality}
+
+We now let the senior mortality vary in time and look for the schedule that maximizes
+\begin{equation}\label{eq:objective}
+\mathcal{N}[\muS] = a\int_0^T N(t)\,dt + b\,N(T), \qquad a,b\ge 0,\ (a,b)\neq(0,0),
+\end{equation}
+a weighted combination of the time-integrated population and the population at a final census
+time $T$; these are the two quantities used to define the Hydra effect\cite{Abrams2002,Abrams2009}.
+An optimal schedule exists for every horizon and every choice of weights
+(Proposition~\ref{prop:existence} in Methods, Supplementary Note~4).
+
+Pontryagin's maximum principle\cite{Pontryagin1962,Clarke2013} associates with each optimal
+schedule a costate, $p=(p_R,p_J,p_A,p_S)$, that measures the marginal value of each state variable for the
+objective (Methods). Because $\muS$ enters the dynamics linearly and only through the loss term
+$-\muS S$, the optimal schedule is determined by the sign of the \emph{switching function}
+$\phi(t)=-p_S(t)S(t)$: mortality is set to $\mumax$ when $\phi>0$, that is, when an extra senior
+would lower the objective, and to $\mumin$ when $\phi<0$. Intermediate values could only occur
+on \emph{singular arcs}, intervals on which $\phi$ vanishes identically. Our main theoretical
+result rules these out and identifies how every optimal schedule ends.
+
+\begin{theorem}\label{thm:structure}
+Let $\muS^*$ be an optimal schedule for \eqref{eq:objective}.
+\begin{enumerate}
+\item[(i)] If $a>0$, there is no singular arc on which $\muS^*$ takes intermediate values:
+$\muS^*(t)\in\{\mumin,\mumax\}$, except possibly on a set where $\phi$ vanishes that contains
+no interval.
+\item[(ii)] There is $\varepsilon>0$ such that $\muS^*(t)=\mumin$ for almost every
+$t\in(T-\varepsilon,T)$.
+\end{enumerate}
+\end{theorem}
+
+The proof of (i) (Supplementary Note~6) shows that a singular arc would be of order two and
+that along it $\partial\phi^{(4)}/\partial\muS = 2a\kappa_S\pi S^2/R>0$, which violates the
+generalized Legendre--Clebsch condition\cite{Kelley1967,Robbins1967,Krener1977}. When $a=0$
+singular arcs are excluded under explicit parameter conditions, which hold for
+Table~\ref{tab:params}, so that for these parameters there are no singular arcs for any
+choice of weights (Supplementary Note~6). Part (ii) follows from the transversality condition
+$p_S(T)=b$ (Supplementary Note~5): whatever the initial state and the weights, the last stretch
+of an optimal schedule relaxes senior mortality. Its biological reading is the overshoot of
+Fig.~\ref{fig:equilibrium}d: shortly before the census, keeping seniors alive raises $N$
+immediately, whereas the benefit of removing them is collected only later, through the
+resource, and no longer has time to materialize.
+
+\subsection*{Optimal schedules sustain maximal mortality and add boundary arcs}
+
+We computed optimal schedules numerically with a direct method that does not assume a
+bang--bang structure, and refined the switching times of the resulting schedule (Methods).
+For the parameters of Table~\ref{tab:params}, with $T=10$ and $a=b=1$, every computed optimum was
+bang--bang, in agreement with Theorem~\ref{thm:structure}, and the sign of the switching function
+matched the schedule (Fig.~\ref{fig:optimal}c). Starting from the equilibrium for $\muS=2.5$,
+the optimal schedule keeps $\muS=\mumax$ until $t=8.52$ and then switches to $\mumin$
+(Fig.~\ref{fig:optimal}a). The same schedule, with the switch at the same time to three decimal
+places, is optimal from the equilibria for $\mumin$ and $\mumax$ and from a small initial
+population. Starting far from equilibrium, with a large population and little resource, the
+optimum begins with an arc at $\mumin$ that lasts until $t=1.74$, which slows the decline of the
+population, before entering the same regime (Fig.~\ref{fig:optimal}b). In all cases the population
+spends most of the horizon near the equilibrium for $\mumax$, which is the static optimum,
+and the final arc at $\mumin$ produces the overshoot of $N$ described above
+(Fig.~\ref{fig:optimal}d). This is the structure of a turnpike\cite{Trelat2015}: the optimal
+trajectory stays close to the best steady state except near the ends of the horizon.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3.pdf}
+\caption{\textbf{Optimal senior-mortality schedules} ($T=10$, $a=b=1$, parameters of
+Table~\ref{tab:params}).
+\textbf{a}, Optimal schedule (top strip) and stacked stage densities starting from the
+equilibrium for $\muS=2.5$: maximal mortality until $t=8.52$, then minimal mortality.
+\textbf{b}, Same, starting far from equilibrium ($R_0=1$, $J_0=5$, $A_0=4$, $S_0=3$): an initial
+arc at $\mumin$ until $t=1.74$ precedes the same structure.
+\textbf{c}, Switching function $\phi=-p_S S$ along the two optimal trajectories; its sign
+determines the schedule ($\phi>0$: $\mumax$; $\phi<0$: $\mumin$).
+\textbf{d}, Total population under the optimal schedule of panel a and under constant maximal or
+minimal mortality from the same initial state. The dashed vertical line marks the switch to
+$\mumin$.}
+\label{fig:optimal}
+\end{figure}
+
+\subsection*{How much does a time-varying schedule gain?}
+
+The optimal schedule improves the objective over constant maximal mortality, but by little. With
+$T=10$ and starting from $E^*(2.5)$, the gain is 1.58\%, while constant maximal mortality improves
+on constant minimal mortality by 1.67\%. The gain over constant maximal mortality is produced
+almost entirely by the final arc: its absolute value, 0.908, is the same for every horizon longer
+than about five time units, so its relative value decreases as $1/T$ and falls to 0.42\% for
+$T=40$ (Fig.~\ref{fig:gains}a). The gain of the Hydra effect itself behaves in the opposite way:
+it is negative for horizons shorter than about five and a half time units, because raising
+mortality first
+lowers the population (Fig.~\ref{fig:equilibrium}c), and it approaches the equilibrium value of
+4.1\% as the horizon grows. For the parameters of Table~\ref{tab:params}, therefore, a
+time-varying schedule cannot improve on sustained maximal removal in the long run.
+
+The length of the final arc depends on what is rewarded. It is longest, 2.56 time units, when
+only the time-integrated population counts ($b=0$), and shortest, 0.77, when only the final
+census counts ($a=0$; Fig.~\ref{fig:gains}b). It does not depend on the initial state
+(Fig.~\ref{fig:optimal}) and, for horizons longer than about five time units, not on $T$ either.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4.pdf}
+\caption{\textbf{Gain of the optimal schedule and length of its final arc} (parameters of
+Table~\ref{tab:params}, initial state $E^*(2.5)$).
+\textbf{a}, Relative gain in the objective of the optimal schedule over constant maximal
+mortality (solid) and of constant maximal over constant minimal mortality (dashed), as a function
+of the horizon $T$ ($a=b=1$).
+\textbf{b}, Length of the final arc at $\mumin$ as a function of the relative weight $b/(a+b)$ of
+the final census ($a+b=1$, $T=10$).}
+\label{fig:gains}
+\end{figure}
+
+\subsection*{Pulsed schedules beat constant ones near the Hydra threshold}
+
+The picture above holds when the Hydra criterion is satisfied with some margin. To see what
+happens near its threshold, we varied $\kappa_S$ with all other parameters fixed
+(Fig.~\ref{fig:pulses}). Far below the threshold the optimal schedule is minimal mortality
+throughout, as expected when there is no Hydra effect, and far above it the optimal schedule
+has the single switch of Fig.~\ref{fig:optimal}a. In between, for $\kappa_S$ between about
+1.5 and 1.67, the optimal schedules for $T=10$ alternate several times between $\mumax$ and
+$\mumin$ (Fig.~\ref{fig:pulses}d), and over a longer horizon they settle into a regular sequence
+of pulses (Fig.~\ref{fig:pulses}c).
+
+These pulses are not an end effect. We computed the long-run average population produced by
+periodic schedules that spend a fraction $d$ of each period $\tau$ at $\mumax$ and the rest at
+$\mumin$ (Methods). Near the threshold, the best periodic schedule exceeds both equilibrium
+populations, by up to PGAINMAX\% at $\kappa_S=\kappa_S^{c}$ (Fig.~\ref{fig:pulses}a), and a
+broad range of periods and duty fractions does better than any constant schedule
+(Fig.~\ref{fig:pulses}b). Away from the threshold, for $\kappa_S$ below PKLO or above PKHI, no
+periodic schedule beats the best constant one. The mechanism is the asymmetry between the two
+transient responses of Fig.~\ref{fig:equilibrium}c,d: lowering mortality produces an immediate
+overshoot of the population, whereas raising it produces a smaller and shorter dip. When the two
+equilibria are almost equally good, alternating between them collects the overshoot repeatedly
+at a lower cost. In the language of optimal periodic control, the best steady state is not
+optimal among periodic regimes near the threshold\cite{Colonius1988}. The gains are small in
+this model, but they show that whether sustained or
+pulsed removal is better depends on how strongly the population responds to removal at
+equilibrium.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5.pdf}
+\caption{\textbf{Near the Hydra threshold, pulsed schedules beat constant ones} (parameters of
+Table~\ref{tab:params} except $\kappa_S$).
+\textbf{a}, Long-run gain of the best periodic schedule over the best constant schedule (solid),
+and gain of the optimal schedule over the best constant schedule for $T=10$ and initial state
+$E^*(2.5)$ (dashed), as functions of $\kappa_S$. The vertical line marks the threshold
+$\kappa_S^{c}$.
+\textbf{b}, Long-run gain over the best constant schedule of periodic schedules with period $\tau$
+that spend a fraction $d$ of each period at $\mumax$, for $\kappa_S=\kappa_S^{c}$. The black
+contour separates schedules that beat the best constant one (red) from those that do not (blue).
+\textbf{c}, Optimal schedule and stacked densities for $\kappa_S=\kappa_S^{c}$, $T=30$, $a=b=1$
+and initial state $E^*(2.5)$.
+\textbf{d}, Fraction of the horizon spent at $\mumax$ by the optimal schedule for $T=10$ as a
+function of $\kappa_S$; open circles mark optimal schedules with more than one switch.}
+\label{fig:pulses}
+\end{figure}
+
+%=====================================================================
+\section*{Discussion}
+%=====================================================================
+
+We asked whether the Hydra effect, defined for constant mortality, can be improved upon by
+scheduling mortality in time. In a stage-structured consumer--resource model in which the
+mortality of post-reproductive individuals is controlled, the answer is largely negative. When
+the equilibrium criterion \eqref{eq:criterion} holds, the optimal schedule keeps senior
+mortality at its maximum for most of the horizon, so that the trajectory sits near the
+equilibrium for $\mumax$, the best steady state. Time variation enters only through boundary
+arcs: an arc of minimal mortality at the end of every optimal schedule, and, for initial states
+far from equilibrium, an arc of minimal mortality at the beginning. When the criterion fails,
+the optimal schedule is minimal mortality throughout. Away from the threshold of the criterion,
+the dynamic problem thus confirms the static Hydra effect rather than producing a new one:
+optimal control exploits the Hydra effect, it does not create it. Near the threshold, where the
+equilibrium population hardly depends on senior mortality, the transient responses take over and
+pulsed schedules become optimal.
+
+The final arc deserves attention because it is the only systematic feature of optimal schedules
+that constant mortality cannot reproduce, and because it accounts for most of their advantage.
+Its origin is a difference in time scales. Seniors respond to a change in their mortality at
+rate $\muS$, whereas juveniles and adults respond through the resource and the reproduction
+loop, more slowly. Removing seniors pays off only after the freed resource has been converted
+into juveniles and adults; near the end of the horizon this delayed benefit can no longer be
+collected, while keeping seniors alive increases $N$ immediately. The arc is a consequence of
+evaluating the population over a finite horizon, and its length depends on how the census is
+weighted, but its gain does not grow with the horizon. For interventions, this suggests that,
+in systems where removal of non-reproducing individuals is beneficial, sustained removal is
+the efficient strategy when the equilibrium benefit of removal is clear, and that relaxing
+removal shortly before an evaluation can increase the measured population without improving its
+long-term state. Intermittent removal, as used for senolytic treatments\cite{Kirkland2020}, is
+favoured by the model only when the equilibrium benefit of removal is small; in other cases its
+justification must come from features not included here, such as the cost or toxicity of the
+intervention.
+
+The equilibrium criterion has a transparent interpretation: the Hydra effect occurs exactly
+when post-reproductive individuals consume the shared resource faster than the average
+pre-reproductive and reproductive individual. Because the equilibrium resource level is fixed
+by the reproduction loop, the criterion does not depend on the senior mortality, and within
+this model the Hydra effect is an all-or-nothing property of the life-history parameters. It
+also explains why, in the same model, increasing juvenile or adult mortality does not produce
+Hydra responses\cite{Sierra2025}: $\mu_J$ and $\mu_A$ enter the reproduction loop and lower
+$R^*$ itself (Eq.~\eqref{eq:Rstar}).
+
+Our results have several limitations. The control has no cost, which is what makes optimal
+schedules bang--bang; with a cost that is nonlinear in the control, optimal schedules would be
+smooth, and a cost that grows with mortality would shift the balance against removal. The model
+uses linear functional responses and a semi-chemostat resource, and parameters are expressed in
+arbitrary units rather than calibrated to a particular system. The objective counts all stages
+equally; rewarding, for instance, only reproducing adults could change the optimal schedule. On
+the theoretical side, we have not proved that the number of switches is finite or that the
+turnpike structure holds for all horizons, and one parameter regime of the pure-census problem
+($a=0$) remains open (Supplementary Note~6). Natural extensions are a control cost, more life
+stages (where the right-hand side of \eqref{eq:criterion} should become an average over all
+non-senior stages), and calibration to a specific system in which post-reproductive individuals
+can be removed.
+
+%=====================================================================
+\section*{Methods}
+%=====================================================================
+
+\subsection*{Model and standing assumptions}
+
+We study \eqref{eq:model} under the following assumptions: (H1) $\pi$, $\kappa_J$, $\kappa_A$,
+$\kappa_S$, $\beta$, $\gamma$, $\sigma$, $\mu_J$, $\mu_A>0$; (H2) the initial state
+$x_0=(R_0,J_0,A_0,S_0)$ is strictly positive; (H3) the control belongs to
+\[
+\mathcal{U}=\{\muS\in L^\infty(0,T):\ \mumin\le\muS(t)\le\mumax \text{ for a.e. } t\},\qquad
+0<\mumin\le\mumax .
+\]
+Since controls in $\mathcal{U}$ are only measurable, solutions are understood in the sense of
+Carath\'eodory, as absolutely continuous functions satisfying \eqref{eq:model} almost everywhere.
+
+\begin{proposition}[Well-posedness]\label{prop:wellposed}
+Under (H1)--(H3), for every $T>0$ and every $\muS\in\mathcal{U}$, system \eqref{eq:model} has a
+unique solution on $[0,T]$. It is strictly positive and satisfies $R(t)\le R_0+\pi T$ and
+$N(t)\le N_0\exp\bigl(\beta\kappa_A(R_0T+\pi T^2/2)\bigr)$, where $N_0=J_0+A_0+S_0$; these bounds
+do not depend on $\muS$.
+\end{proposition}
+
+The bound on $N$ is not sharp (it grows quickly with $T$); its role is to provide a compact set
+that contains all admissible trajectories.
+
+\subsection*{Equilibrium and Hydra criterion}
+
+\begin{proposition}\label{prop:hydra}
+Assume (H1) and let $\muS>0$ be constant. System \eqref{eq:model} has exactly one equilibrium in
+$\mathbb{R}^4_+$; it is strictly positive, $R^*$ is given by \eqref{eq:Rstar}, and
+\[
+A^*=\frac{\pi\gamma\muS}{\muS(\sigma+\mu_A)+\gamma R^*(\kappa_A\muS+\kappa_S\sigma)},\qquad
+J^*=\frac{\sigma+\mu_A}{\gamma\kappa_J R^*}A^*,\qquad S^*=\frac{\sigma}{\muS}A^* .
+\]
+Moreover $N^*=J^*+A^*+S^*$ is strictly monotone in $\muS$, with
+\[
+\operatorname{sign}\frac{dN^*}{d\muS}
+=\operatorname{sign}\bigl[\kappa_S(J^*+A^*)-(\kappa_J J^*+\kappa_A A^*)\bigr],
+\]
+a sign that does not depend on $\muS$; and $N^*$ increases from $\pi/(\kappa_S R^*)$ as
+$\muS\to0^+$ to $\pi(\gamma\kappa_J R^*+\sigma+\mu_A)/[\kappa_J R^*(\gamma\kappa_A
+R^*+\sigma+\mu_A)]$ as $\muS\to\infty$ when \eqref{eq:criterion} holds, and decreases between
+the same limits otherwise.
+\end{proposition}
+
+\subsection*{Optimal control problem and maximum principle}
+
+We maximize \eqref{eq:objective} over $\mathcal{U}$ subject to \eqref{eq:model} and
+$x(0)=x_0$.
+
+\begin{proposition}[Existence]\label{prop:existence}
+Under (H1)--(H3), for every $T>0$ and $a,b\ge0$, the problem admits an optimal control
+$\muS^*\in\mathcal{U}$.
+\end{proposition}
+
+The proof (Supplementary Note~4) applies the existence theorem for control-affine systems of
+ref.~\citen{Clarke2013} on the compact set given by Proposition~\ref{prop:wellposed}. Along an
+optimal process the maximum principle\cite{Clarke2013} holds in normal form with Hamiltonian
+\[
+\mathcal{H}=a(J+A+S)+p_R\dot R+p_J\dot J+p_A\dot A+p_S\dot S ,
+\]
+which is maximized by $\muS^*(t)$ for almost every $t$. The costate satisfies
+$\dot p=-\partial\mathcal{H}/\partial x$, that is,
+\begin{align*}
+\dot p_R &= p_R(\kappa_J J+\kappa_A A+\kappa_S S)-p_J(\beta\kappa_A A-\gamma\kappa_J J)-p_A\gamma\kappa_J J,\\
+\dot p_J &= -a+p_R\kappa_J R+p_J(\gamma\kappa_J R+\mu_J)-p_A\gamma\kappa_J R,\\
+\dot p_A &= -a+p_R\kappa_A R-p_J\beta\kappa_A R+p_A(\sigma+\mu_A)-p_S\sigma,\\
+\dot p_S &= -a+p_R\kappa_S R+p_S\muS ,
+\end{align*}
+with $p_R(T)=0$ and $p_J(T)=p_A(T)=p_S(T)=b$, and $\mathcal{H}$ is constant along the optimal
+process. Writing $\mathcal{H}=g+\phi\,\muS$ with $\phi=-p_S S$, the maximum condition gives
+$\muS^*=\mumax$ where $\phi>0$ and $\muS^*=\mumin$ where $\phi<0$. The derivative
+$\dot\phi=S(a-\kappa_S R\,p_R)-\sigma A\,p_S$ does not contain the control, which is the
+starting point of the proofs of Theorem~\ref{thm:structure} (Supplementary Notes~5 and~6).
+
+\subsection*{Numerical methods}
+
+Optimal schedules were computed in two steps. First, a direct method: the control was
+discretized as a piecewise-constant function on 200 equal intervals (150 for the sweep in
+$\kappa_S$), the state was integrated with a fourth-order Runge--Kutta scheme with 8 substeps per
+interval, the gradient of the objective with respect to the control values was obtained from the
+discretized adjoint system (on each interval it is the integral of $\phi$), and the objective was
+maximized under the box constraints $[\mumin,\mumax]$ with a limited-memory quasi-Newton method
+(L-BFGS-B). This step does not assume any structure for the control; intermediate values, if
+present, would indicate singular arcs. Second, the bang--bang structure returned by the direct
+method was parametrized by its switching times, which were optimized with the state integrated
+by an adaptive Runge--Kutta method (relative tolerance $10^{-10}$). The switching function was
+obtained by integrating the adjoint system backwards along the refined solution, and its sign was
+checked against the schedule. We used the direct method instead of the forward--backward sweep
+because the latter converges only under restrictive conditions\cite{McAsey2012}. For periodic
+schedules with period $\tau$ and fraction $d$ of each period at $\mumax$, the long-run average
+population was computed on the periodic orbit, found as a fixed point of the one-period map with
+a Newton-type root finder; $(\tau,d)$ was optimized from the best point of a grid with the
+Nelder--Mead method. The algebraic steps of the proofs in Supplementary Notes~3 and~6 were
+checked symbolically and in exact rational arithmetic.
+
+\subsection*{Parameters}
+
+Table~\ref{tab:params} lists the parameters. They are in arbitrary units and were chosen so that
+the Hydra criterion holds; they are not calibrated to a particular system. Unless stated
+otherwise, $T=10$ and $a=b=1$.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Parameters and derived quantities.}}
+\label{tab:params}
+\small
+\begin{tabular}{llr}
+\toprule
+Symbol & Description & Value\\
+\midrule
+$\pi$ & Resource supply rate & 10\\
+$\kappa_J,\ \kappa_A,\ \kappa_S$ & Consumption rates of juveniles, adults, seniors & 1, 2.5, 2\\
+$\beta$ & Conversion of consumed resource into juveniles & 1\\
+$\gamma$ & Maturation efficiency of juveniles & 1\\
+$\sigma$ & Ageing rate (adults to seniors) & 1\\
+$\mu_J,\ \mu_A$ & Juvenile and adult mortality & 1, 0.5\\
+$[\mumin,\mumax]$ & Range of senior mortality & [1, 3.6]\\
+$T$ & Time horizon & 10\\
+$a,\ b$ & Weights of time-integrated and final population & 1, 1\\
+\midrule
+$R^*$ & Equilibrium resource (any $\muS$) & 1.131\\
+$(J^*,A^*,S^*)$ at $\mumin$ & Equilibrium densities & (2.014, 1.518, 1.518)\\
+$(J^*,A^*,S^*)$ at $\mumax$ & Equilibrium densities & (2.677, 2.018, 0.561)\\
+$\kappa_S^{c}$ & Hydra threshold, Eq.~\eqref{eq:criterion} & 1.645\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section*{Data availability}
+No data were generated or analysed in this study.
+
+\section*{Code availability}
+The code that reproduces all figures and numerical results, and the symbolic verification of
+the proofs, is available at \url{https://github.com/csfvega-arg/hydra-como-control}.
+% TODO: archive a release (e.g. Zenodo DOI) before submission.
+
+%=====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Abrams2009} Abrams, P. A. When does greater mortality increase population size? The long
+history and diverse mechanisms underlying the hydra effect. \textit{Ecol. Lett.} \textbf{12},
+462--474 (2009).
+
+\bibitem{Schroder2014} Schr\"oder, A., van Leeuwen, A. \& Cameron, T. C. When less is more:
+positive population-level effects of mortality. \textit{Trends Ecol. Evol.} \textbf{29}, 614--624
+(2014).
+
+\bibitem{deRoos2020} de Roos, A. M. Effects of life history and individual development on
+community dynamics: a review of counterintuitive consequences. \textit{Ecol. Res.} \textbf{35},
+930--946 (2020).
+
+\bibitem{deRoos2021} de Roos, A. M. Dynamic population stage structure due to juvenile--adult
+asymmetry stabilizes complex ecological communities. \textit{Proc. Natl Acad. Sci. USA}
+\textbf{118}, e2023709118 (2021).
+
+\bibitem{Abrams2002} Abrams, P. A. Will raising consumer mortality increase predator densities?
+\textit{Ecology} \textbf{83}, 2798--2808 (2002).
+
+\bibitem{Peeters2022} Peeters, B. \textit{et al.} Harvesting can stabilise population
+fluctuations and buffer the impacts of extreme climatic events. \textit{Ecol. Lett.}
+\textbf{25}, 2117--2131 (2022).
+
+\bibitem{Martins2011} Martins, A. C. R. Change and aging senescence as an adaptation.
+\textit{PLoS ONE} \textbf{6}, e24328 (2011).
+
+\bibitem{Sierra2025} Sierra, C. \textit{et al.} Coevolution of cooperative lifestyles and reduced
+cancer prevalence in mammals. \textit{Sci. Adv.} \textbf{11}(46) (2025).
+
+\bibitem{Baker2011} Baker, D. J. \textit{et al.} Clearance of p16Ink4a-positive senescent cells
+delays ageing-associated disorders. \textit{Nature} \textbf{479}, 232--236 (2011).
+
+\bibitem{Xu2018} Xu, M. \textit{et al.} Senolytics improve physical function and increase
+lifespan in old age. \textit{Nat. Med.} \textbf{24}, 1246--1256 (2018).
+
+\bibitem{Kirkland2020} Kirkland, J. L. \& Tchkonia, T. Senolytic drugs: from discovery to
+translation. \textit{J. Intern. Med.} \textbf{288}, 518--536 (2020).
+
+\bibitem{Itzkovitz2012} Itzkovitz, S., Blat, I. C., Jacks, T., Clevers, H. \& van Oudenaarden,
+A. Optimality in the development of intestinal crypts. \textit{Cell} \textbf{148}, 608--619
+(2012).
+
+\bibitem{Wan2017} Wan, F. Y. M. \& Enciso, G. A. Optimal proliferation and differentiation of
+\textit{Chlamydia trachomatis}. \textit{Stud. Appl. Math.} \textbf{139}, 129--178 (2017).
+
+\bibitem{Lambert2023} Lambert, T. D., McIntyre, P. B., Moody, K. N. \& Ellner, S. P. Optimizing
+invader suppression to restore native species: leveraging species traits to overcome collateral
+damage. \textit{J. Appl. Ecol.} \textbf{60}, 2636--2651 (2023).
+
+\bibitem{Balderrama2022} Balderrama, R., Peressutti, J., Pinasco, J. P., Vazquez, F. \&
+S\'anchez de la Vega, C. Optimal control for a SIR epidemic model with limited quarantine.
+\textit{Sci. Rep.} \textbf{12}, 12583 (2022).
+
+\bibitem{Pontryagin1962} Pontryagin, L. S., Boltyanskii, V. G., Gamkrelidze, R. V. \&
+Mishchenko, E. F. \textit{The Mathematical Theory of Optimal Processes} (Wiley-Interscience,
+1962).
+
+\bibitem{Clarke2013} Clarke, F. H. \textit{Functional Analysis, Calculus of Variations and
+Optimal Control}. Graduate Texts in Mathematics Vol. 264 (Springer, 2013).
+
+\bibitem{Kelley1967} Kelley, H. J., Kopp, R. E. \& Moyer, H. G. Singular extremals. In
+\textit{Topics in Optimization} (ed. Leitmann, G.) 63--101 (Academic Press, 1967).
+
+\bibitem{Robbins1967} Robbins, H. M. A generalized Legendre--Clebsch condition for the singular
+cases of optimal control. \textit{IBM J. Res. Dev.} \textbf{11}, 361--372 (1967).
+
+\bibitem{Krener1977} Krener, A. J. The high order maximal principle and its application to
+singular extremals. \textit{SIAM J. Control Optim.} \textbf{15}, 256--293 (1977).
+
+\bibitem{Trelat2015} Tr\'elat, E. \& Zuazua, E. The turnpike property in finite-dimensional
+nonlinear optimal control. \textit{J. Differ. Equ.} \textbf{258}, 81--114 (2015).
+
+\bibitem{Colonius1988} Colonius, F. \textit{Optimal Periodic Control}. Lecture Notes in
+Mathematics Vol. 1313 (Springer, 1988).
+
+\bibitem{McAsey2012} McAsey, M., Mou, L. \& Han, W. Convergence of the forward--backward sweep
+method in optimal control. \textit{Comput. Optim. Appl.} \textbf{53}, 207--226 (2012).
+
+\end{thebibliography}
+
+%=====================================================================
+\section*{Acknowledgements}
+% TODO: funding agencies and grant numbers.
+TODO.
+
+\section*{Author contributions}
+% TODO: e.g. conceptualization, formal analysis, software, writing (CRediT).
+TODO.
+
+\section*{Competing interests}
+The authors declare no competing interests.
+% CHECK
+
+\end{document}

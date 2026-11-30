@@ -1,0 +1,564 @@
+%=====================================================================
+%  Supplementary Information for
+%  "Optimal control exploits the Hydra effect in stage-structured populations"
+%=====================================================================
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[superscript,biblabel]{cite}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\setlength{\emergencystretch}{1.5em}
+
+\newcommand{\muS}{\mu_S}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\mumax}{\mu_{\max}}
+\newcommand{\Rpos}{(0,\infty)^4}
+\newcommand{\Rplus}{\mathbb{R}^4_+}
+
+\title{Supplementary Information\\[4pt]
+\large Optimal control exploits the Hydra effect in stage-structured populations}
+\author{R. J. Moreno, M. Julian, A. C. Ventura and C. S\'anchez de la Vega}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\bigskip
+\noindent
+Throughout, $x=(R,J,A,S)$ is the state, $N=J+A+S$, and the model is
+\begin{equation}\label{eq:model}
+\dot x=F(x,\muS):=
+\begin{pmatrix}
+\pi-(\kappa_J J+\kappa_A A+\kappa_S S)R\\
+(\beta\kappa_A A-\gamma\kappa_J J)R-\mu_J J\\
+\gamma\kappa_J JR-(\sigma+\mu_A)A\\
+\sigma A-\muS S
+\end{pmatrix},\qquad x(0)=x_0,
+\end{equation}
+under the standing assumptions of the Methods: (H1) all parameters are positive; (H2) $x_0\in\Rpos$;
+(H3) $\muS\in\mathcal{U}=\{\muS\in L^\infty(0,T):\mumin\le\muS\le\mumax\text{ a.e.}\}$ with
+$0<\mumin\le\mumax$. We write $c:=\kappa_J J+\kappa_A A+\kappa_S S$ and $m:=\beta\kappa_A A-\gamma\kappa_J J$.
+The objective is $\mathcal{N}[\muS]=a\int_0^T N\,dt+b\,N(T)$ with $a,b\ge0$, $(a,b)\neq(0,0)$.
+
+%=====================================================================
+\section{Supplementary Note 1: well-posedness}\label{sec:wellposed}
+%=====================================================================
+
+Since $\muS$ is only measurable, $t\mapsto F(x,\muS(t))$ is only measurable and solutions are
+understood in the sense of Carath\'eodory\cite{Trelat2005}: absolutely continuous functions that
+satisfy $x(t)=x_0+\int_0^tF(x(s),\muS(s))\,ds$.
+
+\begin{lemma}[Local existence and uniqueness]\label{lem:local}
+Under (H1)--(H3), \eqref{eq:model} has a unique solution on a maximal interval $[0,t_{\max})$,
+$t_{\max}\in(0,\infty]$.
+\end{lemma}
+
+\begin{proof}
+For each $x$, $t\mapsto F(x,\muS(t))$ is measurable, and on every compact set
+$K\subset\mathbb{R}^4$ there are constants $C_1(K),C_2(K)$ with
+$\|F(x,\muS(t))\|\le C_1(K)+C_2(K)\mumax$ for all $x\in K$ and a.e.\ $t$. For a.e.\ $t$,
+$x\mapsto F(x,\muS(t))$ is polynomial, and its Jacobian is bounded on $K$ uniformly in $t$
+(the control enters only through the entry $-\muS(t)$, bounded by $\mumax$), so $F$ is locally
+Lipschitz in $x$ uniformly in $t$. Carath\'eodory's theorem gives local existence and
+uniqueness, and the solution extends to a maximal interval.
+\end{proof}
+
+\begin{lemma}[Positivity]\label{lem:positivity}
+The solution of Lemma~\ref{lem:local} stays in $\Rpos$ on $[0,t_{\max})$. More precisely,
+\begin{align}
+R(t)&=R_0e^{-\int_0^tc}+\pi\int_0^te^{-\int_s^tc}\,ds\ \ge\ R_0e^{-\int_0^tc}>0, \label{eq:Rvar}\\
+J(t)&\ge J_0e^{-\int_0^t(\gamma\kappa_JR+\mu_J)}>0,\quad
+A(t)\ge A_0e^{-(\sigma+\mu_A)t}>0,\quad
+S(t)\ge S_0e^{-\mumax t}>0 .\nonumber
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The first equation is linear in $R$ with continuous coefficient $c(t)$, so the
+variation-of-constants formula gives \eqref{eq:Rvar} without any sign information on $J,A,S$.
+With $R>0$ known, $(J,A,S)$ solves the linear system $\dot y=M(t)y$ with
+\[
+M(t)=\begin{pmatrix}-\gamma\kappa_JR-\mu_J&\beta\kappa_AR&0\\ \gamma\kappa_JR&-(\sigma+\mu_A)&0\\ 0&\sigma&-\muS(t)\end{pmatrix},
+\]
+whose off-diagonal entries are non-negative (a Metzler matrix), so the non-negative orthant is
+invariant\cite{Bullo2024}. The strict lower bounds follow by discarding the non-negative coupling
+terms and applying Gronwall's inequality, e.g.\ $\dot J\ge-(\gamma\kappa_JR+\mu_J)J$.
+\end{proof}
+
+\begin{lemma}[Bounds uniform in the control]\label{lem:bounds}
+For $t\in[0,t_{\max})\cap[0,T]$ and every $\muS\in\mathcal{U}$,
+\[
+R(t)\le R_0+\pi t\le\rho_T:=R_0+\pi T,\qquad
+N(t)\le N_0e^{\beta\kappa_A\int_0^tR}\le\nu_T:=N_0e^{\beta\kappa_A(R_0T+\pi T^2/2)} .
+\]
+\end{lemma}
+
+\begin{proof}
+By positivity, $\dot R\le\pi$. Adding the last three equations, the maturation and ageing terms
+cancel and
+\begin{equation}\label{eq:Ndot}
+\dot N=\beta\kappa_AAR-\mu_JJ-\mu_AA-\muS S\le\beta\kappa_A R\,N ,
+\end{equation}
+since $A\le N$ and the loss terms are non-negative. The control appears only in the discarded
+term $-\muS S$, so Gronwall's inequality gives a bound independent of $\muS$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~1 (main text)]
+If $t_{\max}\le T$, Lemma~\ref{lem:bounds} and positivity give
+$\|x(t)\|\le\rho_T+\nu_T$ on $[0,t_{\max})$, so the solution does not blow up and could be
+continued beyond $t_{\max}$\cite{Hale1980}, contradicting maximality. Hence the solution exists
+on $[0,T]$, is positive by Lemma~\ref{lem:positivity}, and satisfies the bounds of
+Lemma~\ref{lem:bounds}, which do not involve $\muS$. In particular, all admissible trajectories
+lie in the compact set $K_T=\{x\in\Rplus: R\le\rho_T,\ J+A+S\le\nu_T\}$.
+\end{proof}
+
+%=====================================================================
+\section{Supplementary Note 2: equilibrium and Hydra criterion}\label{sec:equilibrium}
+%=====================================================================
+
+Let $\muS>0$ be constant.
+
+\begin{proof}[Proof of Proposition~2, first part (equilibrium)]
+An equilibrium in $\Rplus$ cannot have $R^*=0$ (the first equation would give $\pi=0$), nor
+$A^*=0$ (then $J^*=S^*=0$ and again $\pi=0$); hence $A^*,J^*,S^*>0$. The third equation gives
+\begin{equation}\label{eq:JfromA}
+J^*=\frac{(\sigma+\mu_A)A^*}{\gamma\kappa_JR^*},
+\end{equation}
+and substituting in the second and dividing by $A^*$,
+\begin{equation}\label{eq:quadR}
+\beta\kappa_A(R^*)^2-(\sigma+\mu_A)R^*-\frac{(\sigma+\mu_A)\mu_J}{\gamma\kappa_J}=0 .
+\end{equation}
+The constant term is negative, so \eqref{eq:quadR} has exactly one positive root, which is
+Eq.~(2) of the main text; it involves neither $\muS$ nor $\kappa_S$ nor $\pi$. The fourth
+equation gives $S^*=\sigma A^*/\muS$, and the first, divided by $R^*$, gives
+\begin{equation}\label{eq:Astar}
+A^*=\frac{\pi\gamma\muS}{\muS(\sigma+\mu_A)+\gamma R^*(\kappa_A\muS+\kappa_S\sigma)} .
+\end{equation}
+Every step is an equivalence, so the equilibrium exists and is unique.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~2, second part (Hydra criterion)]
+Set $\theta:=J^*/A^*=(\sigma+\mu_A)/(\gamma\kappa_JR^*)$, $u:=(\sigma+\mu_A)+\gamma\kappa_AR^*$ and
+$v:=\gamma\kappa_S\sigma R^*$, all independent of $\muS$. Then $A^*=\pi\gamma\muS/(u\muS+v)$ and
+\begin{equation}\label{eq:Nstar}
+N^*(\muS)=A^*\Bigl(1+\theta+\frac{\sigma}{\muS}\Bigr)=\frac{\pi\gamma[(1+\theta)\muS+\sigma]}{u\muS+v},
+\qquad
+\frac{dN^*}{d\muS}=\frac{\pi\gamma[(1+\theta)v-u\sigma]}{(u\muS+v)^2}.
+\end{equation}
+The sign of $dN^*/d\muS$ is that of $(1+\theta)v-u\sigma$, independent of $\muS$, so $N^*$ is
+strictly monotone (or constant). Using $\theta\gamma\kappa_SR^*=\kappa_S(\sigma+\mu_A)/\kappa_J$,
+\[
+\frac{\kappa_J[(1+\theta)v-u\sigma]}{\sigma}
+=\kappa_S(\gamma\kappa_JR^*+\sigma+\mu_A)-\kappa_J(\gamma\kappa_AR^*+\sigma+\mu_A).
+\]
+By \eqref{eq:JfromA}, $\sigma+\mu_A=\gamma\kappa_JR^*J^*/A^*$, hence
+$\gamma\kappa_JR^*+\sigma+\mu_A=\gamma\kappa_JR^*(A^*+J^*)/A^*$ and
+$\gamma\kappa_AR^*+\sigma+\mu_A=\gamma R^*(\kappa_AA^*+\kappa_JJ^*)/A^*$. Substituting and
+cancelling the positive factor $\gamma\kappa_JR^*/A^*$,
+\[
+\operatorname{sign}\frac{dN^*}{d\muS}=\operatorname{sign}\bigl[\kappa_S(J^*+A^*)-(\kappa_JJ^*+\kappa_AA^*)\bigr],
+\]
+which gives criterion~(3) of the main text after dividing by $J^*+A^*$. The limits follow from
+\eqref{eq:Nstar}: $N^*\to\pi\gamma\sigma/v=\pi/(\kappa_SR^*)$ as $\muS\to0^+$ and
+$N^*\to\pi\gamma(1+\theta)/u$ as $\muS\to\infty$.
+\end{proof}
+
+%=====================================================================
+\section{Supplementary Note 3: local stability of the equilibrium}\label{sec:stability}
+%=====================================================================
+
+The Jacobian of \eqref{eq:model} at $E^*$ is $J_{\rm eq}=(a_{ij})$ with
+\begin{equation}\label{eq:jacobian}
+J_{\rm eq}=\begin{pmatrix}
+-(\kappa_JJ^*+\kappa_AA^*+\kappa_SS^*)&-\kappa_JR^*&-\kappa_AR^*&-\kappa_SR^*\\
+\beta\kappa_AA^*-\gamma\kappa_JJ^*&-\gamma\kappa_JR^*-\mu_J&\beta\kappa_AR^*&0\\
+\gamma\kappa_JJ^*&\gamma\kappa_JR^*&-(\sigma+\mu_A)&0\\
+0&0&\sigma&-\muS
+\end{pmatrix}.
+\end{equation}
+Since $(\beta\kappa_AA^*-\gamma\kappa_JJ^*)R^*=\mu_JJ^*>0$, all signs are determined:
+$a_{11},a_{12},a_{13},a_{14},a_{22},a_{33},a_{44}<0$; $a_{21},a_{23},a_{31},a_{32},a_{43}>0$;
+$a_{24}=a_{34}=a_{41}=a_{42}=0$.
+
+\begin{lemma}\label{lem:identity}
+At $E^*$, $a_{22}a_{33}-a_{23}a_{32}=(\gamma\kappa_JR^*+\mu_J)(\sigma+\mu_A)-\beta\kappa_A\gamma\kappa_J(R^*)^2=0$.
+\end{lemma}
+
+\begin{proof}
+This is \eqref{eq:quadR} multiplied by $\gamma\kappa_J$.
+\end{proof}
+
+Write $\det(J_{\rm eq}-\lambda I)=\lambda^4+a_3\lambda^3+a_2\lambda^2+a_1\lambda+a_0$. With the
+structural zeros above,
+\begin{align*}
+a_3&=-(a_{11}+a_{22}+a_{33}+a_{44}),\\
+a_2&=a_{44}(a_{11}+a_{22}+a_{33})+a_{11}a_{22}+a_{11}a_{33}+a_{22}a_{33}-a_{12}a_{21}-a_{13}a_{31}-a_{23}a_{32},\\
+a_1&=-a_{44}(a_{11}a_{22}+a_{11}a_{33}+a_{22}a_{33}-a_{12}a_{21}-a_{13}a_{31}-a_{23}a_{32})
+-a_{11}a_{22}a_{33}+a_{11}a_{23}a_{32}\\&\quad+a_{12}a_{21}a_{33}-a_{12}a_{23}a_{31}-a_{13}a_{21}a_{32}+a_{13}a_{22}a_{31}-a_{14}a_{31}a_{43},\\
+a_0&=a_{44}(a_{11}a_{22}a_{33}-a_{11}a_{23}a_{32}-a_{12}a_{21}a_{33}+a_{12}a_{23}a_{31}+a_{13}a_{21}a_{32}-a_{13}a_{22}a_{31})\\&\quad-a_{14}a_{43}a_{21}a_{32}+a_{14}a_{43}a_{22}a_{31}.
+\end{align*}
+By the Routh--Hurwitz criterion\cite{Perko2001}, all eigenvalues have negative real part if and
+only if $a_3>0$, $a_0>0$, $\Delta_2:=a_3a_2-a_1>0$ and $\Delta_3:=a_3a_2a_1-a_1^2-a_3^2a_0>0$.
+Since $\Delta_3=a_1\Delta_2-a_3^2a_0$, once $a_0,\dots,a_3>0$ the condition $\Delta_3>0$ implies
+$\Delta_2>0$.
+
+\begin{theorem}\label{thm:stability}
+Assume (H1) and fix all parameters other than $\muS$.
+\begin{enumerate}
+\item[(i)] For every $\muS>0$, the coefficients $a_0,a_1,a_2,a_3$ are positive.
+\item[(ii)] There is $\bar\mu_S\ge0$ such that $E^*$ is locally asymptotically stable for every
+$\muS>\bar\mu_S$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) $a_3>0$ as minus a sum of negative entries. By Lemma~\ref{lem:identity},
+$a_2=a_{44}(a_{11}+a_{22}+a_{33})+a_{11}a_{22}+a_{11}a_{33}-a_{12}a_{21}-a_{13}a_{31}$, a sum of
+positive terms. Regrouping,
+\begin{align*}
+a_1&=-(a_{11}+a_{44})(a_{22}a_{33}-a_{23}a_{32})-a_{44}a_{11}a_{22}-a_{44}a_{11}a_{33}+a_{44}a_{12}a_{21}+a_{44}a_{13}a_{31}\\
+&\quad+a_{12}a_{21}a_{33}-a_{12}a_{23}a_{31}-a_{13}a_{21}a_{32}+a_{13}a_{22}a_{31}-a_{14}a_{31}a_{43},\\
+a_0&=a_{44}a_{11}(a_{22}a_{33}-a_{23}a_{32})-a_{44}a_{12}a_{21}a_{33}+a_{44}a_{12}a_{23}a_{31}+a_{44}a_{13}a_{21}a_{32}\\
+&\quad-a_{44}a_{13}a_{22}a_{31}-a_{14}a_{43}a_{21}a_{32}+a_{14}a_{43}a_{22}a_{31};
+\end{align*}
+the first term of each vanishes by Lemma~\ref{lem:identity}, and every remaining term is positive.
+
+(ii) Fix $\delta>0$ and consider $\muS\ge\delta$. The entry $a_{44}=-\muS$ is the only one in
+which $\muS$ appears explicitly; the others depend on $\muS$ through $E^*(\muS)$ only. Since
+$\Delta_3$ is a polynomial in the entries $a_{ij}$ and has degree three in $a_{44}$, we can write
+\[
+\Delta_3(\muS)=c_3(\muS)\,\muS^3+c_2(\muS)\,\muS^2+c_1(\muS)\,\muS+c_0(\muS),
+\]
+where each $c_k$ is a polynomial in the entries other than $a_{44}$ (and therefore depends on
+$\muS$ only through $E^*$). These entries are bounded on $[\delta,\infty)$: $R^*$ is constant,
+$A^*=\pi\gamma\muS/(u\muS+v)\le\pi\gamma/u$, $J^*=\theta A^*$ and $S^*=\pi\gamma\sigma/(u\muS+v)\le\pi\gamma\sigma/v$.
+Hence $|c_k(\muS)|\le C$ for $k=0,1,2$. A direct expansion, followed by elimination of the terms
+proportional to $a_{22}a_{33}-a_{23}a_{32}$ (Lemma~\ref{lem:identity}), gives
+\begin{align}\label{eq:c3}
+c_3&=-a_{11}^2a_{22}-a_{11}^2a_{33}-a_{11}a_{22}^2-a_{11}a_{33}^2-2a_{11}a_{22}a_{33}\notag\\
+&\quad+a_{11}a_{12}a_{21}+a_{12}a_{21}a_{22}+a_{11}a_{13}a_{31}+a_{13}a_{31}a_{33}+a_{12}a_{23}a_{31}+a_{13}a_{21}a_{32}
+\end{align}
+(the raw expansion contains in addition $-(a_{22}+a_{33})(a_{22}a_{33}-a_{23}a_{32})=0$). The
+first four terms are positive; $a_{12}a_{21}(a_{11}+a_{22})>0$ and $a_{13}a_{31}(a_{11}+a_{33})>0$;
+and, splitting $-2a_{11}a_{22}a_{33}=-2a_{11}a_{23}a_{32}$ by Lemma~\ref{lem:identity},
+\begin{align*}
+-a_{11}a_{23}a_{32}+a_{12}a_{23}a_{31}&=a_{23}\,\gamma\kappa_JR^*(\kappa_AA^*+\kappa_SS^*)>0,\\
+-a_{11}a_{23}a_{32}+a_{13}a_{21}a_{32}&=a_{32}\,\kappa_AR^*(\beta\kappa_JJ^*+\beta\kappa_SS^*+\gamma\kappa_JJ^*)>0 .
+\end{align*}
+Moreover $A^*$ and $J^*$ increase with $\muS$, so $a_{11}\le M_1:=-(\kappa_JJ^*(\delta)+\kappa_AA^*(\delta))<0$
+on $[\delta,\infty)$, and the first two terms of \eqref{eq:c3} give
+$c_3\ge M_2:=M_1^2(\mu_J+\sigma+\mu_A)>0$. Therefore
+$\Delta_3(\muS)\ge M_2\muS^3-C(\muS^2+\muS+1)\to\infty$, and $\Delta_3>0$ for all
+$\muS>\bar\mu_S$, where $\bar\mu_S:=\sup\{\muS\ge\delta:\Delta_3(\muS)\le0\}$ (or $\delta$ if this set
+is empty). Together with (i), the Routh--Hurwitz conditions hold for $\muS>\bar\mu_S$.
+\end{proof}
+
+\begin{remark}
+The expansions above were verified symbolically (Supplementary Note~7). For the parameters of
+Table~1 of the main text, the largest real part of the eigenvalues of $J_{\rm eq}$ is negative
+(at most $-0.080$) for every $\muS\in[0.05,20]$, so $E^*$ is stable throughout the admissible
+range.
+\end{remark}
+
+%=====================================================================
+\section{Supplementary Note 4: existence of an optimal control}\label{sec:existence}
+%=====================================================================
+
+The dynamics are affine in the control, $F(x,\muS)=g_0(x)+g_1(x)\muS$ with $g_1(x)=(0,0,0,-S)^\top$,
+so the control system is finitely generated in the sense of ref.~\citen{Clarke2013}
+(Definition~23.8).
+
+\begin{proof}[Proof of Proposition~3 (main text)]
+We apply Theorem~23.11 of ref.~\citen{Clarke2013} to the minimization of
+$-\mathcal{N}=\ell(x(T))+\int_0^T\Lambda(x)\,dt$, with $\ell(x)=-b(J+A+S)$ and
+$\Lambda(x)=-a(J+A+S)$, control set $[\mumin,\mumax]$, endpoint set $\{x_0\}\times\mathbb{R}^4$
+and state constraint $Q=[0,T]\times K_T$, where $K_T$ is the compact set of Supplementary
+Note~1. On $K_T$ the polynomial fields $g_0,g_1$ are bounded, which gives the linear growth
+hypothesis; the control set is compact and convex; $\ell$ is continuous; $\Lambda$ is continuous,
+independent of the control and bounded below by $-a\nu_T$ on $K_T$; the initial state is fixed;
+and every constant control produces an admissible process. Hence the problem with the state
+constraint $Q$ has a solution. By Proposition~1, every admissible control yields a trajectory
+in $K_T$, so the constrained and unconstrained problems have the same admissible processes and
+the same solution.
+\end{proof}
+
+The existence theorem does not give uniqueness, and the problem is not convex (the dynamics are
+bilinear), so uniqueness of the optimal control is not claimed.
+
+%=====================================================================
+\section{Supplementary Note 5: maximum principle and terminal arc}\label{sec:pmp}
+%=====================================================================
+
+\begin{theorem}[Maximum principle]\label{thm:pmp}
+Let $(x^*,\muS^*)$ be optimal. There is an absolutely continuous costate
+$p=(p_R,p_J,p_A,p_S)$ such that, with $\mathcal{H}(x,p,\muS)=a(J+A+S)+\langle p,F(x,\muS)\rangle$,
+\begin{align}
+\dot p_R&=p_Rc-p_Jm-p_A\gamma\kappa_JJ, \label{eq:pR}\\
+\dot p_J&=-a+p_R\kappa_JR+p_J(\gamma\kappa_JR+\mu_J)-p_A\gamma\kappa_JR,\nonumber\\
+\dot p_A&=-a+p_R\kappa_AR-p_J\beta\kappa_AR+p_A(\sigma+\mu_A)-p_S\sigma,\nonumber\\
+\dot p_S&=-a+p_R\kappa_SR+p_S\muS^*,\nonumber
+\end{align}
+$p_R(T)=0$, $p_J(T)=p_A(T)=p_S(T)=b$, $\mathcal{H}(x^*,p,\muS^*)=\max_{v\in[\mumin,\mumax]}\mathcal{H}(x^*,p,v)$
+for a.e.\ $t$, and $\mathcal{H}(x^*(t),p(t),\muS^*(t))=h$ (constant) for a.e.\ $t$.
+\end{theorem}
+
+\begin{proof}
+Theorem~22.2 of ref.~\citen{Clarke2013} applies (smooth data, compact control set) and gives a
+multiplier $\eta\in\{0,1\}$ and a costate, not both zero, satisfying the adjoint equation for
+$\mathcal{H}^\eta=\eta a(J+A+S)+\langle p,F\rangle$, the maximum condition and, since the final
+state is free, $p(T)=\eta\,b(0,1,1,1)^\top$; constancy of $\mathcal{H}$ holds because the problem is
+autonomous. If $\eta=0$, the adjoint equation is linear and homogeneous with $p(T)=0$, so $p\equiv0$,
+which is excluded. Hence $\eta=1$.
+\end{proof}
+
+Writing $\mathcal{H}=g+\phi\,\muS$ with the switching function $\phi:=-p_SS$, the maximum
+condition gives
+\begin{equation}\label{eq:bang}
+\muS^*(t)=\mumax\ \text{if }\phi(t)>0,\qquad \muS^*(t)=\mumin\ \text{if }\phi(t)<0 .
+\end{equation}
+
+\begin{lemma}\label{lem:phidot}
+$\phi$ is absolutely continuous and $\dot\phi=S(a-\kappa_SRp_R)-\sigma Ap_S$; in particular
+$\dot\phi$ does not involve $\muS$.
+\end{lemma}
+
+\begin{proof}
+$\dot\phi=-\dot p_SS-p_S\dot S=-(-a+\kappa_SRp_R+\muS p_S)S-p_S(\sigma A-\muS S)$, and the terms
+$\mp\muS p_SS$ cancel.
+\end{proof}
+
+\begin{corollary}\label{cor:singular}
+If $\phi\equiv0$ on an interval $I$ (a singular arc), then $p_S\equiv0$ and
+$\kappa_SRp_R\equiv a$ on $I$. If $a=0$, then $p_S\equiv p_R\equiv0$ on $I$.
+\end{corollary}
+
+\begin{proof}[Proof of Theorem~1(ii) (main text)]
+If $b>0$, $\phi(T)=-bS(T)<0$, and by continuity $\phi<0$ on some $(T-\varepsilon,T]$. If $b=0$
+(so $a>0$), $\phi(T)=0$ and, by Lemma~\ref{lem:phidot} with $p_R(T)=p_S(T)=0$,
+$\dot\phi(T)=aS(T)>0$, so $\phi<0$ on some $(T-\varepsilon,T)$. In both cases \eqref{eq:bang}
+gives $\muS^*=\mumin$ there.
+\end{proof}
+
+\begin{remark}
+At a switching time $t_s$ (a zero of $\phi$), $p_S(t_s)=0$ and
+$\dot\phi(t_s)=S(t_s)(a-\kappa_SR(t_s)p_R(t_s))$, so the switch is transversal whenever
+$\kappa_SR(t_s)p_R(t_s)\neq a$. The length of the final arc is not determined by this argument; in
+the computations it is independent of the initial state and, for horizons above a few time units,
+of $T$ (main text and Supplementary Table~\ref{tab:switches}).
+\end{remark}
+
+%=====================================================================
+\section{Supplementary Note 6: absence of singular arcs}\label{sec:singular}
+%=====================================================================
+
+As in Corollary~\ref{cor:singular}, a \emph{singular arc} is an interval $I\subset[0,T]$ of
+positive length on which $\phi\equiv0$. Let $B:=p_Jm+\gamma\kappa_JJp_A$; then $\dot R=\pi-cR$,
+$\dot J=mR-\mu_JJ$ and \eqref{eq:pR} reads $\dot p_R=cp_R-B$.
+
+\begin{proposition}[No singular arcs when $a>0$]\label{prop:nosing}
+Assume (H1)--(H3), $a>0$ and $b\ge0$. Then every singular arc would be of order two, and along it
+\begin{equation}\label{eq:glc}
+\frac{\partial}{\partial\muS}\frac{d^4\phi}{dt^4}=\frac{2a\kappa_S\pi S^2}{R}>0 .
+\end{equation}
+Consequently, an optimal control has no singular arc on which it takes values in
+$(\mumin,\mumax)$.
+\end{proposition}
+
+\begin{proof}
+Let $I$ be a singular arc.
+
+\emph{Step 1.} By Corollary~\ref{cor:singular}, $p_S\equiv0$ and $\kappa_SRp_R\equiv a$ on $I$.
+
+\emph{Step 2.} Since $\frac{d}{dt}(Rp_R)=\dot Rp_R+R\dot p_R=\pi p_R-RB$, Step~1 gives
+\begin{equation}\label{eq:P1}
+B\equiv\frac{\pi p_R}{R}=\frac{a\pi}{\kappa_SR^2}\quad\text{on }I .
+\end{equation}
+
+\emph{Step 3.} Using Step~1 to eliminate $p_R$ and $p_S$, on $I$
+\[
+\dot p_J=-a+\frac{a\kappa_J}{\kappa_S}+(\gamma\kappa_JR+\mu_J)p_J-\gamma\kappa_JRp_A,\qquad
+\dot p_A=-a+\frac{a\kappa_A}{\kappa_S}-\beta\kappa_ARp_J+(\sigma+\mu_A)p_A .
+\]
+Neither these expressions nor $\dot J$, $\dot A$, $\dot m$ involve $S$ or $\muS$. Hence
+$\dot B=G(R,J,A,p_J,p_A)$ for a polynomial $G$, and differentiating \eqref{eq:P1},
+\begin{equation}\label{eq:P2}
+G(R,J,A,p_J,p_A)+\frac{2a\pi}{\kappa_SR^3}\bigl(\pi-(\kappa_JJ+\kappa_AA)R\bigr)-\frac{2a\pi}{R^2}S=0\quad\text{on }I .
+\end{equation}
+
+\emph{Step 4.} The control does not appear in \eqref{eq:P2}, and $S$ appears only in the last term.
+Differentiating once more, $\muS$ enters only through $\dot S=\sigma A-\muS S$ in that term:
+\begin{equation}\label{eq:P3}
+\Gamma(R,J,A,S,p_J,p_A)+\frac{2a\pi S}{R^2}\,\muS^*(t)=0\quad\text{for a.e. }t\in I,
+\end{equation}
+with $\Gamma$ continuous. Thus, on $I$, the control coincides a.e.\ with the continuous feedback
+$\muS^{\rm sing}=-R^2\Gamma/(2a\pi S)$.
+
+\emph{Step 5.} Computing the derivatives of $\phi$ along the extremal flow with the control
+frozen, on $I$ the functions $\phi,\dot\phi,\ddot\phi,\dddot\phi$ do not depend on $\muS$;
+$\ddot\phi=0$, $\dddot\phi=0$ and $\phi^{(4)}=0$ are, up to the positive factor $\kappa_SRS$,
+the identities \eqref{eq:P1}--\eqref{eq:P3}; and
+$\partial\phi^{(4)}/\partial\muS=\kappa_SRS\cdot2a\pi S/R^2$. (Exactly: if $\Psi_3$ denotes the
+$\muS$-free part of $\dddot\phi$, then on $\{p_S=0,\ \kappa_SRp_R=a,\ \ddot\phi=0\}$ one has
+$\partial\phi^{(4)}/\partial\muS=2a\kappa_S\pi S^2/R-\Psi_3$; see Supplementary Note~7.) The arc
+therefore has order $q=2$ and \eqref{eq:glc} holds.
+
+\emph{Step 6.} If $\muS^*$ takes values in $(\mumin,\mumax)$ on $I$, the generalized
+Legendre--Clebsch condition for a singular arc of order $q$ along which the Hamiltonian is
+maximized\cite{Kelley1967,Robbins1967,Krener1977,Schattler2012},
+\[
+(-1)^q\frac{\partial}{\partial\muS}\frac{d^{2q}\phi}{dt^{2q}}\le0 ,
+\]
+must hold. For $q=2$ this contradicts \eqref{eq:glc}.
+\end{proof}
+
+\begin{corollary}\label{cor:bb}
+If $a>0$, on every singular arc $\muS^*$ is a.e.\ equal to $\mumin$ or to $\mumax$. Hence
+$\muS^*(t)\in\{\mumin,\mumax\}$ for a.e.\ $t$ outside a set on which $\phi$ vanishes and that
+contains no interval.
+\end{corollary}
+
+\begin{proof}
+By Step~4, $\muS^*$ coincides on $I$ with a continuous function, which by
+Proposition~\ref{prop:nosing} cannot take intermediate values on any subinterval; hence it is
+constant on $I$ and equal to $\mumin$ or $\mumax$. Outside $\{\phi=0\}$ use \eqref{eq:bang}.
+\end{proof}
+
+\begin{remark}[Sign convention]
+For a problem in which the Hamiltonian is maximized, the condition reads
+$(-1)^q\partial_{\muS}\phi^{(2q)}\le0$. We checked this convention on the classical examples
+$\max-\int x^2$ with $\dot x=u$ ($q=1$), $\max-\int x_1^2$ with $\dot x_1=x_2$, $\dot x_2=u$
+($q=2$) and its third-order analogue ($q=3$), whose singular arcs $x\equiv0$ are optimal.
+\end{remark}
+
+\begin{remark}[The case $a=0$]\label{rem:a0}
+If $a=0$ (hence $b>0$), the coefficient in \eqref{eq:glc} vanishes. On a singular arc,
+$p_S\equiv p_R\equiv0$, so $\dot p_R=-B$ gives $B\equiv0$. On $\{p_R=p_S=0\}$ a direct
+computation gives
+\[
+\dot B=(\sigma+\mu_A-\mu_J)\bigl[\gamma\kappa_JJ(2p_A-p_J)-B\bigr].
+\]
+\begin{enumerate}
+\item[(i)] If $\mu_J=\sigma+\mu_A$, then $(p_R,p_S,B)$ solves a linear homogeneous system, so it
+vanishes on $[0,T]$, contradicting $p_S(T)=b>0$: there are no singular arcs.
+\item[(ii)] If $\mu_J\neq\sigma+\mu_A$, then $p_J\equiv2p_A$ on $I$, and $p_A\neq0$ (otherwise $p$
+would vanish at a point and hence identically, the adjoint system being linear homogeneous when
+$a=0$). Then $B\equiv0$ gives $\gamma\kappa_JJ\equiv2\beta\kappa_AA$, and differentiating,
+\[
+R\equiv\bar R:=\frac{2(\sigma+\mu_A-\mu_J)}{4\beta\kappa_A+\gamma\kappa_J}\quad\text{on }I .
+\]
+If $\mu_J>\sigma+\mu_A$ this is impossible. If $\mu_J<\sigma+\mu_A$, $\dot R\equiv0$ fixes
+$c\equiv\pi/\bar R$, which determines the singular control
+\begin{gather*}
+\muS^{\rm sing}=\frac{A}{S}\,\frac{\Theta}{\gamma\kappa_S(4\beta\kappa_A+\gamma\kappa_J)},\\
+\Theta:=\sigma\gamma\kappa_S(4\beta\kappa_A+\gamma\kappa_J)-\kappa_A(2\beta+\gamma)\bigl(4\beta\kappa_A\mu_J+\gamma\kappa_J(\sigma+\mu_A)\bigr).
+\end{gather*}
+If $\Theta\le0$ this control is not admissible. If $\Theta>0$, the arc has order $q=3$ with
+\[
+\frac{\partial}{\partial\muS}\frac{d^6\phi}{dt^6}=-4\beta\kappa_A\kappa_S^2\bar R(\sigma+\mu_A-\mu_J)^2AS^2p_A ,
+\]
+and the generalized Legendre--Clebsch condition ($\partial_{\muS}\phi^{(6)}\ge0$) excludes it
+when $p_A>0$.
+\end{enumerate}
+For the parameters of Table~1 of the main text, $\Theta=-64.25<0$; hence, for these parameters,
+there are no singular arcs for any $a,b\ge0$. The only case left open is $a=0$,
+$\mu_J<\sigma+\mu_A$, $\Theta>0$ and $p_A<0$. On such an arc $J$ and $A$ decay like $e^{\lambda t}$
+with $\lambda=2\beta\kappa_A\bar R-\sigma-\mu_A<0$, the Hamiltonian equals
+$h=\lambda p_AA(4\beta\kappa_A+\gamma\kappa_J)/(\gamma\kappa_J)$, and $h=b\dot N(T^-)$ by the
+transversality conditions, so the open case requires $\dot N(T^-)>0$. Note also that
+$\bar R<R^*/2$.
+\end{remark}
+
+%=====================================================================
+\section{Supplementary Note 7: numerical methods and verification}\label{sec:numerics}
+%=====================================================================
+
+\paragraph{Optimal schedules.} The direct method and the refinement of switching times are
+described in the Methods. For every initial state in Supplementary Table~\ref{tab:switches}, the
+direct method returned a bang--bang control with no intermediate values; the refined switching
+times agree with the direct ones to the grid resolution, and the refined objective is slightly
+higher. Constant schedules are reported for comparison.
+
+\begin{table}[h]
+\centering
+\caption{Optimal schedules for $T=10$, $a=b=1$ and the parameters of Table~1 of the main text.}
+\label{tab:switches}
+\small
+\begin{tabular}{lllrrr}
+\toprule
+Initial state & Structure & Switches & $\mathcal{N}$, optimal & $\mathcal{N}$, $\mumax$ & $\mathcal{N}$, $\mumin$\\
+\midrule
+$E^*(\muS=2.5)$ & $\mumax\to\mumin$ & 8.520 & 58.496 & 57.588 & 56.641\\
+$E^*(\mumin)$ & $\mumax\to\mumin$ & 8.520 & 57.619 & 56.711 & 55.545\\
+$E^*(\mumax)$ & $\mumax\to\mumin$ & 8.520 & 58.728 & 57.820 & 56.923\\
+$(1,5,4,3)$ & $\mumin\to\mumax\to\mumin$ & 1.744, 8.521 & 63.563 & 61.815 & 61.858\\
+$(1,0.2,0.2,0.2)$ & $\mumax\to\mumin$ & 8.520 & 55.027 & 54.119 & 52.979\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Periodic schedules.} A periodic schedule of period $\tau$ spends a fraction $d$ of
+each period at $\mumax$ and the rest at $\mumin$. Its long-run average population was computed on
+the periodic orbit, obtained as a fixed point of the one-period map with a Newton-type root
+finder (tolerance $10^{-12}$), after a transient of at least 20 time units. The pair $(\tau,d)$
+was optimized from the best point of a grid ($\tau\in[0.5,10]$, $d\in[0.1,0.9]$) with the
+Nelder--Mead method.
+
+\paragraph{Symbolic and exact verification.} The following were verified with a computer
+algebra system and, where indicated, in exact rational arithmetic (folders \texttt{verificacion}
+and \texttt{npj/code} of the code repository):
+the coefficients $a_0,\dots,a_3$ of Supplementary Note~3 and their regroupings; the expression
+\eqref{eq:c3} for $c_3$ including the vanishing term; the identity of Step~5 of
+Proposition~\ref{prop:nosing}, without assuming any non-degeneracy; and, with exact Taylor
+expansions of the extremal flow at random points of the singular manifolds, that
+$\phi,\dots,\dddot\phi$ (respectively $\phi,\dots,\phi^{(5)}$ when $a=0$) vanish identically in
+$\muS$, that $\phi^{(4)}$ (respectively $\phi^{(6)}$) is affine in $\muS$ with the coefficients
+stated above, and the formulas for $\dot B$, $\bar R$, $\muS^{\rm sing}$ and $h$ in
+Remark~\ref{rem:a0}.
+
+%=====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Trelat2005} Tr\'elat, E. \textit{Contr\^ole Optimal: Th\'eorie et Applications}, 2nd edn
+(Vuibert, 2005).
+
+\bibitem{Bullo2024} Bullo, F. \textit{Lectures on Network Systems}, 1.7 edn (Kindle Direct
+Publishing, 2024).
+
+\bibitem{Hale1980} Hale, J. K. \textit{Ordinary Differential Equations}, 2nd edn (Krieger, 1980).
+
+\bibitem{Perko2001} Perko, L. \textit{Differential Equations and Dynamical Systems}, 3rd edn
+(Springer, 2001).
+
+\bibitem{Clarke2013} Clarke, F. H. \textit{Functional Analysis, Calculus of Variations and Optimal
+Control}. Graduate Texts in Mathematics Vol. 264 (Springer, 2013).
+
+\bibitem{Kelley1967} Kelley, H. J., Kopp, R. E. \& Moyer, H. G. Singular extremals. In
+\textit{Topics in Optimization} (ed. Leitmann, G.) 63--101 (Academic Press, 1967).
+
+\bibitem{Robbins1967} Robbins, H. M. A generalized Legendre--Clebsch condition for the singular
+cases of optimal control. \textit{IBM J. Res. Dev.} \textbf{11}, 361--372 (1967).
+
+\bibitem{Krener1977} Krener, A. J. The high order maximal principle and its application to
+singular extremals. \textit{SIAM J. Control Optim.} \textbf{15}, 256--293 (1977).
+
+\bibitem{Schattler2012} Sch\"attler, H. \& Ledzewicz, U. \textit{Geometric Optimal Control:
+Theory, Methods and Examples} (Springer, 2012).
+
+\end{thebibliography}
+
+\end{document}
