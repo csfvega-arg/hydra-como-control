@@ -1,0 +1,153 @@
+% Absence of singular arcs: proposition, proof and remark for the case a = 0.
+% Notation, equation and theorem numbers follow Modelo_Less_is_More_5.pdf (WSPC version).
+% Symbolic and exact-arithmetic checks: verificacion/arcos_singulares.py
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\setcounter{section}{3}
+\setcounter{proposition}{6}
+\begin{document}
+
+\noindent Throughout, $(x^*,\mu_S^*)$ is an optimal process, $\mathbf p$ the costate of
+Theorem~3.5 (normal, $\eta=1$), and $\phi=-p_S S$ the switching function (3.19).
+As in Corollary~3.1, a \emph{singular arc} is an interval $I\subset[0,T]$ of positive
+length on which $\phi\equiv 0$. We use the abbreviations
+\[
+  m:=\beta\kappa_A A-\gamma\kappa_J J,\qquad
+  c:=\kappa_J J+\kappa_A A+\kappa_S S,\qquad
+  B:=m\,p_J+\gamma\kappa_J J\,p_A ,
+\]
+so that (2.1a), (2.1b) and (3.15a) read $\dot R=\pi-cR$, $\dot J=mR-\mu_J J$ and
+$\dot p_R=c\,p_R-B$.
+
+\begin{proposition}[No singular arcs when $a>0$]\label{prop:nosing}
+Assume (H1)--(H3), $a>0$ and $b\ge 0$. Then every singular arc would be of order two, and along it
+\begin{equation}\label{eq:glc}
+  \frac{\partial}{\partial\mu_S}\,\frac{d^4\phi}{dt^4}
+  \;=\;\frac{2a\,\kappa_S\,\pi\,S^2}{R}\;>\;0 .
+\end{equation}
+Consequently an optimal control has no singular arc on which it takes values in
+$(\mu_{\min},\mu_{\max})$.
+\end{proposition}
+
+\begin{proof}
+Let $I$ be a singular arc.
+
+\emph{Step 1.} By Corollary~3.1, $p_S\equiv 0$ and $\kappa_S R\,p_R\equiv a$ on $I$.
+
+\emph{Step 2.} Since $\frac{d}{dt}(R\,p_R)=\dot R\,p_R+R\,\dot p_R=\pi p_R-RB$, Step~1 gives
+\begin{equation}\label{eq:P1}
+  B\equiv \frac{\pi p_R}{R}=\frac{a\pi}{\kappa_S R^2}\qquad\text{on } I .
+\end{equation}
+
+\emph{Step 3.} Using Step~1 to eliminate $p_R$ and $p_S$, the adjoint equations (3.15b,c) become, on $I$,
+\[
+  \dot p_J=-a+\frac{a\kappa_J}{\kappa_S}+(\gamma\kappa_J R+\mu_J)\,p_J-\gamma\kappa_J R\,p_A,\qquad
+  \dot p_A=-a+\frac{a\kappa_A}{\kappa_S}-\beta\kappa_A R\,p_J+(\sigma+\mu_A)\,p_A .
+\]
+Neither these expressions nor $\dot J$, $\dot A$, $\dot m$ involve $S$ or $\mu_S$. Hence
+$\dot B=G(R,J,A,p_J,p_A)$ for a polynomial $G$, and differentiating \eqref{eq:P1} we get, on $I$,
+\begin{equation}\label{eq:P2}
+  G(R,J,A,p_J,p_A)+\frac{2a\pi}{\kappa_S R^3}\bigl(\pi-(\kappa_J J+\kappa_A A)R\bigr)
+  -\frac{2a\pi}{R^2}\,S=0 .
+\end{equation}
+
+\emph{Step 4.} In \eqref{eq:P2} the control does not appear, and $S$ appears only in the last
+term. Differentiating once more, $\mu_S$ enters only through $\dot S=\sigma A-\mu_S S$ in that
+term, so that
+\begin{equation}\label{eq:P3}
+  \Gamma(R,J,A,S,p_J,p_A)+\frac{2a\pi S}{R^2}\,\mu_S^*(t)=0\qquad\text{for a.e. } t\in I,
+\end{equation}
+with $\Gamma$ continuous. In particular, on $I$ the control coincides a.e.\ with the continuous
+feedback $\mu_S^{\mathrm{sing}}=-R^2\Gamma/(2a\pi S)$.
+
+\emph{Step 5.} Computing the derivatives of $\phi$ along the extremal flow (with the control
+frozen), one finds that on $I$ the functions $\phi,\dot\phi,\ddot\phi,\dddot\phi$ do not depend
+on $\mu_S$, that $\ddot\phi=0$, $\dddot\phi=0$ and $\phi^{(4)}=0$ are, up to the positive factor
+$\kappa_S R S$, the identities \eqref{eq:P1}--\eqref{eq:P3}, and that
+\[
+  \frac{\partial}{\partial\mu_S}\,\frac{d^4\phi}{dt^4}
+  =\kappa_S R S\cdot\frac{2a\pi S}{R^2}=\frac{2a\kappa_S\pi S^2}{R}.
+\]
+(This routine computation was checked symbolically; see the supplementary code.)
+Thus the arc has order $q=2$ and \eqref{eq:glc} holds.
+
+\emph{Step 6.} If $\mu_S^*$ takes values in $(\mu_{\min},\mu_{\max})$ on $I$, the generalized
+Legendre--Clebsch (Kelley) condition for a singular arc of order $q$ along which the
+Hamiltonian is maximized reads
+\[
+  (-1)^q\,\frac{\partial}{\partial\mu_S}\,\frac{d^{2q}\phi}{dt^{2q}}\;\le\;0
+\]
+(Kelley, Kopp and Moyer; Robbins; Krener). For $q=2$ this contradicts \eqref{eq:glc}.
+\end{proof}
+
+\begin{corollary}\label{cor:bb}
+Assume $a>0$. On every singular arc $I$, $\mu_S^*$ is a.e.\ equal to a constant, either
+$\mu_{\min}$ or $\mu_{\max}$. Hence $\mu_S^*$ takes only the values $\mu_{\min}$ and
+$\mu_{\max}$, outside a set where $\phi$ vanishes and which contains no interval.
+\end{corollary}
+
+\begin{proof}
+By Step~4, $\mu_S^*$ coincides on $I$ with a continuous function. By the proposition this
+function cannot take a value in $(\mu_{\min},\mu_{\max})$ on any subinterval of $I$, hence it is
+constant and equal to $\mu_{\min}$ or $\mu_{\max}$. Outside $\{\phi=0\}$ use (3.20).
+\end{proof}
+
+\begin{remark}[The case $a=0$]\label{rem:a0}
+If $a=0$ (hence $b>0$), the coefficient in \eqref{eq:glc} vanishes and the argument changes.
+On a singular arc, Corollary~3.1 gives $p_S\equiv p_R\equiv 0$, so $\dot p_R=-B$ yields
+$B\equiv 0$. On $\{p_R=p_S=0\}$ a direct computation gives
+\[
+  \dot B=(\sigma+\mu_A-\mu_J)\bigl[\gamma\kappa_J J\,(2p_A-p_J)-B\bigr].
+\]
+\begin{itemize}
+\item[(i)] If $\mu_J=\sigma+\mu_A$, then $(p_R,p_S,B)$ solves a linear homogeneous system
+(recall $a=0$), so vanishing at one instant forces $p_S\equiv 0$ on $[0,T]$, contradicting
+$p_S(T)=b>0$. There are no singular arcs.
+\item[(ii)] If $\mu_J\neq\sigma+\mu_A$, then $p_J\equiv 2p_A$ on $I$, and $p_A\neq 0$ (otherwise
+$\mathbf p$ would vanish at a point and hence identically, the adjoint system being linear
+homogeneous when $a=0$). Then $B\equiv 0$ gives $\gamma\kappa_J J\equiv 2\beta\kappa_A A$, and
+differentiating this identity,
+\[
+  R\equiv\bar R:=\frac{2(\sigma+\mu_A-\mu_J)}{4\beta\kappa_A+\gamma\kappa_J}\quad\text{on } I .
+\]
+If $\mu_J>\sigma+\mu_A$ this is impossible. If $\mu_J<\sigma+\mu_A$, then $\dot R\equiv 0$ fixes
+$c\equiv\pi/\bar R$, which determines the singular control
+\[
+  \mu_S^{\mathrm{sing}}=\frac{A}{S}\,
+  \frac{\Theta}{\gamma\kappa_S(4\beta\kappa_A+\gamma\kappa_J)},\qquad
+  \Theta:=\sigma\gamma\kappa_S(4\beta\kappa_A+\gamma\kappa_J)
+  -\kappa_A(2\beta+\gamma)\bigl(4\beta\kappa_A\mu_J+\gamma\kappa_J(\sigma+\mu_A)\bigr).
+\]
+If $\Theta\le 0$ this control is not admissible. If $\Theta>0$ the arc has order $q=3$, with
+\[
+  \frac{\partial}{\partial\mu_S}\,\frac{d^6\phi}{dt^6}
+  =-4\beta\kappa_A\kappa_S^2\,\bar R\,(\sigma+\mu_A-\mu_J)^2\,A\,S^2\,p_A ,
+\]
+and the generalized Legendre--Clebsch condition excludes it when $p_A>0$.
+\end{itemize}
+For the parameters of Table~1, $\Theta=-64.25<0$, so there are no singular arcs for any
+$a,b\ge 0$ with $(a,b)\neq(0,0)$. The only case left open is $a=0$, $\mu_J<\sigma+\mu_A$,
+$\Theta>0$ and $p_A<0$. On such an arc $J$ and $A$ decay like $e^{\lambda t}$ with
+$\lambda:=2\beta\kappa_A\bar R-\sigma-\mu_A<0$, and the constant value of the Hamiltonian is
+$h=\lambda\,p_A A\,(4\beta\kappa_A+\gamma\kappa_J)/(\gamma\kappa_J)$. Since $h=b\,\dot N(T^-)$ by
+(3.16), the remaining case requires $\dot N(T^-)>0$. Note also that $\bar R<R^*/2$, so such an arc
+needs the resource to be below half of its equilibrium value.
+\end{remark}
+
+% CHECK: completar y verificar páginas antes de pasar a la bibliografía del manuscrito.
+\begin{thebibliography}{9}
+\bibitem{KKM67} H.~J. Kelley, R.~E. Kopp and H.~G. Moyer, Singular extremals, in
+  \emph{Topics in Optimization}, G.~Leitmann (ed.), Academic Press, New York, 1967, pp.~63--101.
+\bibitem{Rob67} H.~M. Robbins, A generalized Legendre--Clebsch condition for the singular cases
+  of optimal control, \emph{IBM J. Res. Develop.} \textbf{11} (1967) 361--372.
+\bibitem{Kre77} A.~J. Krener, The high order maximal principle and its application to singular
+  extremals, \emph{SIAM J. Control Optim.} \textbf{15} (1977) 256--293.
+\bibitem{SL12} H.~Sch\"attler and U.~Ledzewicz, \emph{Geometric Optimal Control: Theory, Methods
+  and Examples}, Springer, New York, 2012.
+\end{thebibliography}
+
+\end{document}
